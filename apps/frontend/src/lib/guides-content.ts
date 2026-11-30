@@ -31,6 +31,8 @@ const PUBLISHED = "2026-11-01";
 const RETUNED = "2026-11-09";
 // The trah/bani guide, retuned to "keluarga besar bani artinya" (week 3).
 const BANI_RETUNED = "2026-11-16";
+// The GEDCOM guide, expanded for the GEDCOM searches it was shown for (week 5).
+const GEDCOM_EXPANDED = "2026-11-30";
 
 // Javanese generation names, the same word up (ancestors) and down (descendants) from you.
 const javaneseGenerations = [
@@ -418,11 +420,11 @@ function guidesEn(): Guide[] {
       slug: "gedcom",
       title: "What is a GEDCOM (.ged) file? How to export a family tree to GEDCOM",
       description:
-        "A GEDCOM (.ged) file is the standard format for moving a family tree between genealogy apps such as MyHeritage, Ancestry, FamilySearch and Gramps. What it contains, and how to export your tree as GEDCOM, Excel or JSON.",
+        "A GEDCOM (.ged) file is the standard format for moving a family tree between genealogy apps such as MyHeritage, Ancestry, FamilySearch and Gramps. What it contains, how to open, import or convert a .ged file, and how to export your tree as GEDCOM, Excel or JSON.",
       published: PUBLISHED,
-      updated: RETUNED,
+      updated: GEDCOM_EXPANDED,
       intro:
-        "GEDCOM (GEnealogical Data COMmunication) is the common file format of family tree software. A .ged file holds people, families and how they are related, so a tree made in one app can be opened in another. This guide explains what it contains and how to export your tree.",
+        "GEDCOM (GEnealogical Data COMmunication) is the common file format of family tree software. A .ged file holds people, families and how they are related, so a tree made in one app can be opened in another. This guide explains what it contains, how to get, open, import and convert one, and how to export your tree.",
       sections: [
         {
           h: "1. What a GEDCOM file contains",
@@ -445,7 +447,46 @@ function guidesEn(): Guide[] {
           ],
         },
         {
-          h: "3. Exporting from Sakdulur",
+          h: "3. Getting a GEDCOM file out of another app",
+          p: [
+            "Most genealogy websites and programs, Ancestry and MyHeritage included, can export a tree you manage as a GEDCOM file. The option is usually in the tree's settings, under a name such as Export or Download; the file then downloads with the .ged extension. Large trees can take a few minutes to prepare.",
+            "Export the whole tree rather than a single person's view. Shared, collaborative trees that many people edit together may not offer a full GEDCOM export, and photos and other media are not part of a .ged file: only the text facts are.",
+          ],
+        },
+        {
+          h: "4. Opening a .ged file",
+          p: [
+            "To see a GEDCOM file as a tree, import it into a genealogy app or website, or open it in a desktop program such as Gramps (free and open source). A .ged file is plain text, so any text editor also opens it and shows the raw records, which is handy for checking a name or a date:",
+          ],
+          list: [
+            "0 @I1@ INDI: the start of a person, with an ID.",
+            "1 NAME Hasan /Wijaya/: the name, with the surname between slashes.",
+            "1 BIRT, then 2 DATE ABT 1938 and 2 PLAC Yogyakarta: a birth around 1938 in Yogyakarta.",
+            "0 @F1@ FAM, then 1 HUSB @I1@, 1 WIFE @I2@ and 1 CHIL @I3@: a family joining a couple and a child.",
+          ],
+        },
+        {
+          h: "5. Importing a GEDCOM file into another app",
+          list: [
+            "Use the app's import or upload option and choose the .ged file.",
+            "Import into a new, empty tree first, so nothing is merged into an existing tree by mistake and you can delete it if the result looks wrong.",
+            "Afterwards check names with special characters, approximate dates and relationships such as adoptions, which some apps show differently.",
+          ],
+        },
+        {
+          h: "6. Converting GEDCOM to Excel",
+          p: [
+            `If the tree is in ${BRAND}, skip GEDCOM and export an Excel spreadsheet directly: one row per person, with parents, partners, dates and places. For a .ged file from elsewhere, a genealogy program such as Gramps can import it and export a spreadsheet (CSV) that opens in Excel or Google Sheets.`,
+          ],
+        },
+        {
+          h: "7. GEDCOM versions",
+          p: [
+            `GEDCOM 5.5.1 is the version almost every app reads and writes, and the one ${BRAND} exports. GEDCOM 7, published in 2021, adds features such as better support for media and multiple languages, but not every app reads it yet. If an app rejects a file, check which version it expects.`,
+          ],
+        },
+        {
+          h: "8. Exporting from Sakdulur",
           p: [
             `In ${BRAND}, open the tree, go to its settings and choose Export. Pick the whole tree or one branch (a person and their descendants, their ancestors, both, or the relatives a few steps around them), then choose a format:`,
           ],
@@ -457,7 +498,7 @@ function guidesEn(): Guide[] {
           ],
         },
         {
-          h: "4. Good to know",
+          h: "9. Good to know",
           p: [
             "Files (GEDCOM, Excel and JSON) can be downloaded by the tree's owners; every member can save or print the tree as a picture. GEDCOM 5.5.1 has no code for every relationship type, so step, guardian and milk parents are exported as parent links with a note naming the kind, and some details may look different after importing into another app. Sakdulur does not import GEDCOM files.",
           ],
@@ -475,6 +516,22 @@ function guidesEn(): Guide[] {
         {
           q: "Which apps can open a GEDCOM file?",
           a: "Almost all genealogy apps and websites, including MyHeritage, Ancestry, FamilySearch and Gramps.",
+        },
+        {
+          q: "Can I download a GEDCOM file from Ancestry?",
+          a: "Yes. Most genealogy sites, Ancestry included, let you export a tree you manage as a GEDCOM file, usually from the tree's settings. Photos are not included in the file.",
+        },
+        {
+          q: "How do I open a GEDCOM file?",
+          a: "Import it into a genealogy app or website, or open it in a desktop program such as Gramps to see it as a tree. Because it is plain text, a text editor also shows the raw records.",
+        },
+        {
+          q: "How do I convert GEDCOM to Excel?",
+          a: `If the tree is in ${BRAND}, export it as Excel directly. For a .ged file from elsewhere, import it into a genealogy program such as Gramps and export a spreadsheet (CSV), which opens in Excel or Google Sheets.`,
+        },
+        {
+          q: "Can Sakdulur import a GEDCOM file?",
+          a: `Not at the moment. ${BRAND} exports GEDCOM (5.5.1), Excel and JSON; to start a tree in ${BRAND}, add people directly or, when the tree's AI assistant is turned on, by chatting.`,
         },
       ],
     },
@@ -857,11 +914,11 @@ function guidesId(): Guide[] {
       slug: "gedcom",
       title: "Apa itu file GEDCOM (.ged)? Cara ekspor silsilah keluarga",
       description:
-        "File GEDCOM (.ged) adalah format standar untuk memindahkan silsilah keluarga antaraplikasi seperti MyHeritage, Ancestry, FamilySearch, dan Gramps. Isinya, dan cara mengekspor pohon sebagai GEDCOM, Excel, atau JSON.",
+        "File GEDCOM (.ged) adalah format standar untuk memindahkan silsilah keluarga antaraplikasi seperti MyHeritage, Ancestry, FamilySearch, dan Gramps. Isinya, cara membuka, mengimpor, atau mengubah file .ged, dan cara mengekspor pohon sebagai GEDCOM, Excel, atau JSON.",
       published: PUBLISHED,
-      updated: RETUNED,
+      updated: GEDCOM_EXPANDED,
       intro:
-        "GEDCOM (GEnealogical Data COMmunication) adalah format file yang dipakai bersama oleh aplikasi silsilah. File .ged berisi orang, keluarga, dan hubungan di antara mereka, sehingga silsilah yang dibuat di satu aplikasi bisa dibuka di aplikasi lain. Panduan ini menjelaskan isinya dan cara mengekspor silsilah Anda.",
+        "GEDCOM (GEnealogical Data COMmunication) adalah format file yang dipakai bersama oleh aplikasi silsilah. File .ged berisi orang, keluarga, dan hubungan di antara mereka, sehingga silsilah yang dibuat di satu aplikasi bisa dibuka di aplikasi lain. Panduan ini menjelaskan isinya, cara mendapatkan, membuka, mengimpor, dan mengubahnya, serta cara mengekspor silsilah Anda.",
       sections: [
         {
           h: "1. Isi file GEDCOM",
@@ -884,7 +941,46 @@ function guidesId(): Guide[] {
           ],
         },
         {
-          h: "3. Mengekspor dari Sakdulur",
+          h: "3. Mengambil file GEDCOM dari aplikasi lain",
+          p: [
+            "Kebanyakan situs dan aplikasi silsilah, termasuk Ancestry dan MyHeritage, bisa mengekspor pohon yang Anda kelola sebagai file GEDCOM. Pilihannya biasanya ada di pengaturan pohon, dengan nama seperti Export atau Download; file lalu terunduh dengan ekstensi .ged. Pohon yang besar bisa butuh beberapa menit untuk disiapkan.",
+            "Ekspor seluruh pohon, bukan tampilan satu orang saja. Pohon bersama yang disunting banyak orang belum tentu bisa diekspor utuh sebagai GEDCOM, dan foto serta media lain tidak termasuk dalam file .ged: hanya data teksnya.",
+          ],
+        },
+        {
+          h: "4. Membuka file .ged",
+          p: [
+            "Untuk melihat file GEDCOM sebagai pohon, impor ke aplikasi atau situs silsilah, atau buka di program komputer seperti Gramps (gratis dan open source). File .ged berupa teks biasa, sehingga editor teks apa pun juga bisa membukanya dan menampilkan catatan mentahnya, berguna untuk memeriksa nama atau tanggal:",
+          ],
+          list: [
+            "0 @I1@ INDI: awal data seseorang, dengan ID-nya.",
+            "1 NAME Hasan /Wijaya/: nama, dengan nama keluarga di antara garis miring.",
+            "1 BIRT, lalu 2 DATE ABT 1938 dan 2 PLAC Yogyakarta: lahir sekitar 1938 di Yogyakarta.",
+            "0 @F1@ FAM, lalu 1 HUSB @I1@, 1 WIFE @I2@, dan 1 CHIL @I3@: satu keluarga yang menghubungkan pasangan dan anaknya.",
+          ],
+        },
+        {
+          h: "5. Mengimpor file GEDCOM ke aplikasi lain",
+          list: [
+            "Pakai pilihan impor atau unggah di aplikasi itu, lalu pilih file .ged.",
+            "Impor dulu ke pohon baru yang kosong, supaya tidak ada yang tergabung ke pohon lama tanpa sengaja dan bisa dihapus jika hasilnya keliru.",
+            "Setelahnya, periksa nama dengan huruf khusus, tanggal perkiraan, dan hubungan seperti anak angkat, yang ditampilkan berbeda di sebagian aplikasi.",
+          ],
+        },
+        {
+          h: "6. Mengubah GEDCOM menjadi Excel",
+          p: [
+            `Jika pohonnya ada di ${BRAND}, tidak perlu lewat GEDCOM: ekspor langsung sebagai spreadsheet Excel, satu baris per orang, lengkap dengan orang tua, pasangan, tanggal, dan tempat. Untuk file .ged dari tempat lain, program silsilah seperti Gramps bisa mengimpornya lalu mengekspor spreadsheet (CSV) yang bisa dibuka di Excel atau Google Sheets.`,
+          ],
+        },
+        {
+          h: "7. Versi GEDCOM",
+          p: [
+            `GEDCOM 5.5.1 adalah versi yang dibaca dan ditulis hampir semua aplikasi, dan versi yang diekspor ${BRAND}. GEDCOM 7, yang terbit tahun 2021, menambahkan fitur seperti dukungan media dan banyak bahasa yang lebih baik, tetapi belum semua aplikasi bisa membacanya. Jika sebuah aplikasi menolak file, periksa versi yang dibutuhkannya.`,
+          ],
+        },
+        {
+          h: "8. Mengekspor dari Sakdulur",
           p: [
             `Di ${BRAND}, buka pohon, masuk ke pengaturannya, lalu pilih Ekspor. Pilih seluruh pohon atau satu cabang (seseorang beserta keturunannya, leluhurnya, keduanya, atau kerabat beberapa langkah di sekitarnya), lalu pilih formatnya:`,
           ],
@@ -896,7 +992,7 @@ function guidesId(): Guide[] {
           ],
         },
         {
-          h: "4. Perlu diketahui",
+          h: "9. Perlu diketahui",
           p: [
             "File (GEDCOM, Excel, dan JSON) bisa diunduh oleh pemilik pohon; setiap anggota bisa menyimpan atau mencetak pohon sebagai gambar. GEDCOM 5.5.1 tidak punya kode untuk semua jenis hubungan, sehingga orang tua tiri, wali, dan susuan diekspor sebagai hubungan orang tua dengan catatan jenisnya, dan beberapa detail bisa tampil berbeda setelah diimpor ke aplikasi lain. Sakdulur tidak mengimpor file GEDCOM.",
           ],
@@ -914,6 +1010,22 @@ function guidesId(): Guide[] {
         {
           q: "Aplikasi apa saja yang bisa membuka file GEDCOM?",
           a: "Hampir semua aplikasi dan situs silsilah, termasuk MyHeritage, Ancestry, FamilySearch, dan Gramps.",
+        },
+        {
+          q: "Bisakah mengunduh file GEDCOM dari Ancestry?",
+          a: "Bisa. Kebanyakan situs silsilah, termasuk Ancestry, memungkinkan Anda mengekspor pohon yang Anda kelola sebagai file GEDCOM, biasanya dari pengaturan pohon. Foto tidak ikut dalam file itu.",
+        },
+        {
+          q: "Bagaimana cara membuka file GEDCOM?",
+          a: "Impor ke aplikasi atau situs silsilah, atau buka di program komputer seperti Gramps untuk melihatnya sebagai pohon. Karena berupa teks biasa, editor teks juga bisa menampilkan catatan mentahnya.",
+        },
+        {
+          q: "Bagaimana mengubah GEDCOM menjadi Excel?",
+          a: `Jika pohonnya ada di ${BRAND}, ekspor langsung sebagai Excel. Untuk file .ged dari tempat lain, impor ke program silsilah seperti Gramps lalu ekspor sebagai spreadsheet (CSV), yang bisa dibuka di Excel atau Google Sheets.`,
+        },
+        {
+          q: "Bisakah Sakdulur mengimpor file GEDCOM?",
+          a: `Saat ini belum. ${BRAND} mengekspor GEDCOM (5.5.1), Excel, dan JSON; untuk memulai pohon di ${BRAND}, tambahkan orang secara langsung atau, jika asisten AI pohon diaktifkan, lewat obrolan.`,
         },
       ],
     },
