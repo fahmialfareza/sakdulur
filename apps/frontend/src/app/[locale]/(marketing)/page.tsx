@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { guides } from "@/lib/guides-content";
 import { contactEmail } from "@/lib/legal-content";
+import { locales } from "@/i18n/config";
 import { type LocaleParams, pageLocale } from "@/i18n/static";
 import { jsonLd, languageAlternates, localePath, pageSocial } from "@/lib/seo";
 import { APP_VERSION, liveOperatingSystems, liveStores } from "@/lib/stores";
@@ -93,7 +94,7 @@ export default async function LandingPage(props: LocaleParams) {
         "@id": `${SITE_URL}/#website`,
         name: BRAND,
         url: SITE_URL,
-        inLanguage: ["en", "id"],
+        inLanguage: [...locales],
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
       {
@@ -109,7 +110,7 @@ export default async function LandingPage(props: LocaleParams) {
         screenshot: `${SITE_URL}/opengraph-image`,
         installUrl: [`${SITE_URL}/auth/signup`, ...liveStores.map((s) => s.url)],
         ...(liveStores.length ? { downloadUrl: liveStores.map((s) => s.url) } : {}),
-        inLanguage: ["en", "id"],
+        inLanguage: [...locales],
         isAccessibleForFree: true,
         offers: { "@type": "Offer", price: "0", priceCurrency: "IDR" },
         featureList: features.map((f) => f.title),

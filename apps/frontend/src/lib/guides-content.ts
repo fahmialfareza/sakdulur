@@ -1,5 +1,5 @@
-// Guides on family trees, in English and Indonesian: the public pages under /guides.
-// What they say about Sakdulur must match the app (and /llms.txt). Keep both languages in step, and bump a
+// Guides on family trees, in English, Indonesian and Spanish: the public pages under /guides.
+// What they say about Sakdulur must match the app (and /llms.txt). Keep all languages in step, and bump a
 // guide's `updated` whenever its meaning changes.
 
 import { BRAND } from "./brand";
@@ -127,7 +127,7 @@ function guidesEn(): Guide[] {
         },
         {
           q: "Is there a free app to make a family tree?",
-          a: `Yes. ${BRAND} is free, has no ads, and works in the browser and as an app for iPhone, iPad, Android, Mac, Windows and Linux, in English and Bahasa Indonesia.`,
+          a: `Yes. ${BRAND} is free, has no ads, and works in the browser and as an app for iPhone, iPad, Android, Mac, Windows and Linux, in English, Bahasa Indonesia and Spanish.`,
         },
       ],
     },
@@ -279,7 +279,7 @@ function guidesEn(): Guide[] {
           h: "6. Use it at the reunion",
           p: [
             "Print the whole tree, or one branch, for the reunion hall, or share it as an image in the family chat group. Sakdulur can print the tree, save it as a PDF or image, and export it as an Excel spreadsheet for the committee's lists.",
-            "With the optional AI assistant turned on, members can ask questions such as “How is Rani related to Budi?” in Indonesian or English.",
+            "With the optional AI assistant turned on, members can ask questions such as “How is Rani related to Budi?” in Indonesian, English or Spanish.",
           ],
         },
         {
@@ -393,7 +393,7 @@ function guidesEn(): Guide[] {
             ],
           },
           p: [
-            `${BRAND} records each of these parent kinds, and groups siblings as full, half, step or foster. The app is available in Indonesian and English.`,
+            `${BRAND} records each of these parent kinds, and groups siblings as full, half, step or foster. The app is available in Indonesian, English and Spanish.`,
           ],
         },
       ],
@@ -617,7 +617,7 @@ function guidesId(): Guide[] {
         },
         {
           q: "Apakah ada aplikasi gratis untuk membuat silsilah keluarga?",
-          a: `Ada. ${BRAND} gratis, tanpa iklan, dan bisa dipakai di browser maupun sebagai aplikasi iPhone, iPad, Android, Mac, Windows, dan Linux, dalam Bahasa Indonesia dan Inggris.`,
+          a: `Ada. ${BRAND} gratis, tanpa iklan, dan bisa dipakai di browser maupun sebagai aplikasi iPhone, iPad, Android, Mac, Windows, dan Linux, dalam Bahasa Indonesia, Inggris, dan Spanyol.`,
         },
       ],
     },
@@ -773,7 +773,7 @@ function guidesId(): Guide[] {
           h: "6. Pakai saat pertemuan trah",
           p: [
             "Cetak seluruh pohon atau satu cabang untuk dipajang di tempat acara, atau bagikan sebagai gambar di grup WhatsApp keluarga. Sakdulur bisa mencetak pohon, menyimpannya sebagai PDF atau gambar, dan mengekspornya sebagai spreadsheet Excel untuk daftar panitia.",
-            "Jika asisten AI diaktifkan, anggota bisa bertanya seperti “Rani dan Budi itu saudara dari mana?” dalam bahasa Indonesia atau Inggris.",
+            "Jika asisten AI diaktifkan, anggota bisa bertanya seperti “Rani dan Budi itu saudara dari mana?” dalam bahasa Indonesia, Inggris, atau Spanyol.",
           ],
         },
         {
@@ -887,7 +887,7 @@ function guidesId(): Guide[] {
             ],
           },
           p: [
-            `${BRAND} mencatat setiap jenis orang tua ini, dan mengelompokkan saudara sebagai kandung, seayah/seibu, tiri, atau asuh. Aplikasinya tersedia dalam bahasa Indonesia dan Inggris.`,
+            `${BRAND} mencatat setiap jenis orang tua ini, dan mengelompokkan saudara sebagai kandung, seayah/seibu, tiri, atau asuh. Aplikasinya tersedia dalam Bahasa Indonesia, Inggris, dan Spanyol.`,
           ],
         },
       ],
@@ -1032,8 +1032,500 @@ function guidesId(): Guide[] {
   ];
 }
 
+function guidesEs(): Guide[] {
+  return [
+    {
+      slug: "cara-membuat-silsilah-keluarga",
+      title: "Cómo hacer un árbol genealógico: guía paso a paso",
+      description:
+        "Una guía práctica para hacer un árbol genealógico: qué datos reunir, a quién preguntar, cómo anotar fechas y lugares que solo conoces a medias, y cómo construirlo junto con tus familiares.",
+      published: PUBLISHED,
+      updated: PUBLISHED,
+      intro:
+        "Un árbol genealógico empieza con lo que ya sabes y crece con cada familiar al que le preguntas. Esta guía te lleva paso a paso, desde los primeros nombres en papel hasta un árbol familiar que toda la familia puede ver y completar.",
+      sections: [
+        {
+          h: "1. Empieza por ti y ve hacia atrás",
+          p: [
+            "Anótate primero a ti, luego a tus hermanos, a tus padres y a tus abuelos: las personas que conoces con certeza. Luego retrocede una generación a la vez. Ir de lo conocido a lo desconocido mantiene el árbol correcto; saltar a un antepasado famoso e intentar conectar hacia abajo suele salir mal.",
+          ],
+        },
+        {
+          h: "2. Reúne los datos básicos de cada persona",
+          list: [
+            "Nombre completo y otros nombres que usaba (apodos, nombres tras el matrimonio o tras la peregrinación a La Meca).",
+            "Fechas de nacimiento y de fallecimiento. Una fecha aproximada (“hacia 1920”, “antes de 1950”) es mucho mejor que nada.",
+            "Lugares de nacimiento, de fallecimiento y de residencia.",
+            "Padres, parejas (incluidos matrimonios anteriores) e hijos.",
+            "Fotos y unas líneas sobre quién era: su trabajo, sus historias, dónde está enterrado.",
+          ],
+        },
+        {
+          h: "3. Pregunta primero a los mayores",
+          p: [
+            "Los abuelos y los tíos abuelos guardan un conocimiento que no está escrito en ningún lado. Visítalos o llámalos pronto, muéstrales fotos antiguas y pregúntales por sus propios padres y abuelos. Graba o anota las respuestas el mismo día.",
+            "Preguntas útiles: ¿Quiénes fueron tus padres y tus abuelos? ¿Dónde vivían? ¿Cuántos hermanos tenían y con quién se casó cada uno? ¿Quién en la familia guarda documentos o fotos antiguas?",
+          ],
+        },
+        {
+          h: "4. Revisa los documentos",
+          p: [
+            "Las actas de nacimiento y de matrimonio, el libro o la tarjeta de familia (en Indonesia, la Kartu Keluarga), las cartas, las lápidas, las anotaciones en fotos antiguas y los registros religiosos confirman nombres y fechas. Anota de dónde salió cada dato, para que cuando dos familiares no coincidan puedas ver qué fuente es más sólida.",
+          ],
+        },
+        {
+          h: "5. Registra los parentescos con precisión",
+          p: [
+            "Las familias reales no son solo padre, madre e hijos. Registra segundos matrimonios y divorcios, medios hermanos y hermanastros, e hijos adoptados, de acogida, criados por un tutor o amamantados por otra mujer (parentesco de leche). Hacerlo bien evita confusiones más adelante, por ejemplo cuando alguien pregunta qué parentesco tienen en realidad dos primos.",
+          ],
+        },
+        {
+          h: "6. Elige dónde guardarlo",
+          p: [
+            "El papel y las hojas de cálculo sirven para unas pocas decenas de personas, pero cuesta mantenerlos al día y compartirlos. Una app de árbol genealógico mantiene el diseño ordenado a medida que el árbol crece, y permite que tus familiares lo vean y agreguen su propia rama.",
+            `${BRAND} es una app de árbol genealógico gratuita y privada para la web, iPhone, iPad, Android, Mac, Windows y Linux. Cada árbol solo lo ven las personas que invitas. Muestra a las parejas lado a lado y admite segundos matrimonios; padres adoptivos, padrastros, de acogida, tutores y de leche; fechas aproximadas, lugares, fotos y notas.`,
+          ],
+        },
+        {
+          h: "7. Constrúyelo en familia",
+          p: [
+            "Nadie conoce todas las ramas. Invita a tus familiares como editores de la parte de la familia que mejor conocen, o como lectores si solo quieren mirar. En Sakdulur invitas por correo electrónico o con un enlace que vence, y con “Compartir por rama” cada persona solo ve y edita a las personas que se le compartieron.",
+            "Si el propietario del árbol activa el asistente de IA opcional, los miembros también pueden hacer preguntas (“¿Quién es el padre de Ayu y dónde vive?”) y los editores pueden agregar familiares con solo describirlos; cada cambio se muestra primero y solo se guarda cuando presionan Aplicar.",
+          ],
+        },
+        {
+          h: "8. Mantenlo vivo",
+          p: [
+            "Agrega nacimientos, matrimonios y fallecimientos a medida que ocurren, e imprime o exporta el árbol para las reuniones familiares. Sakdulur puede imprimir el árbol o guardarlo como PDF o imagen, y los propietarios pueden exportarlo a Excel, GEDCOM o un respaldo completo en JSON cuando quieran.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "¿Qué información necesito para empezar un árbol genealógico?",
+          a: "Solo los nombres y cómo se relacionan las personas. Las fechas, los lugares, las fotos y las historias se pueden agregar después, y las fechas aproximadas como “hacia 1920” están bien.",
+        },
+        {
+          q: "¿Cuántas generaciones debe tener un árbol genealógico?",
+          a: "Empieza con tres o cuatro generaciones (tú, tus padres, tus abuelos y tus bisabuelos) y amplíalo a medida que tus familiares compartan más. No hay un límite fijo.",
+        },
+        {
+          q: "¿Hay alguna app gratis para hacer un árbol genealógico?",
+          a: `Sí. ${BRAND} es gratis, no tiene anuncios y funciona en el navegador y como app para iPhone, iPad, Android, Mac, Windows y Linux, en español, inglés e indonesio.`,
+        },
+      ],
+    },
+    {
+      slug: "contoh-silsilah-keluarga",
+      title: "Ejemplo de árbol genealógico: un esquema de 4 generaciones y cómo leerlo",
+      description:
+        "Un ejemplo de árbol genealógico de cuatro generaciones, de los bisabuelos a los nietos: cómo leerlo, la misma familia escrita como lista numerada y qué anotar de cada persona.",
+      published: RETUNED,
+      updated: RETUNED,
+      intro:
+        "La forma más rápida de entender un esquema de árbol genealógico (en indonesio, bagan silsilah) es leer uno. Abajo tienes una familia de ejemplo a lo largo de cuatro generaciones, cómo leerla, la misma familia escrita como lista numerada para un libro familiar y una plantilla para la tuya.",
+      sections: [
+        {
+          h: "1. Ejemplo: un árbol genealógico de 4 generaciones",
+          figure: {
+            label:
+              "Ejemplo de árbol genealógico de cuatro generaciones: Kromo Sentono y Painem; su hijo Hasan y su esposa Siti; los hijos de Hasan y Siti, Ahmad y Budi, con Dewi, la esposa de Ahmad; y los hijos de Ahmad y Dewi, Rani y Bayu.",
+            generations: [
+              ["Generación 1", "bisabuelos"],
+              ["Generación 2", "abuelos"],
+              ["Generación 3", "padres"],
+              ["Generación 4", "hijos"],
+            ],
+          },
+          p: [
+            "Kromo Sentono y Painem son la pareja de mayor edad. Su hijo Hasan se casó con Siti; tuvieron dos hijos, Ahmad y Budi. Ahmad se casó con Dewi, y sus hijos son Rani y Bayu. La tabla de arriba nombra cada generación vista desde Rani y Bayu (en javanés, Kromo Sentono y Painem son sus buyut).",
+          ],
+          table: {
+            head: ["Persona", "Generación", "Parentesco con Rani"],
+            rows: [
+              ["Kromo Sentono (1905–1978), Painem (1910–1985)", "1", "bisabuelos (en javanés: buyut)"],
+              ["Hasan (1938–2011), Siti (1942–2019)", "2", "abuelos (en indonesio: kakek, nenek; en javanés: mbah, eyang)"],
+              ["Ahmad (1965), Dewi (1968)", "3", "padre y madre"],
+              ["Budi (1966)", "3", "tío: hermano menor del padre (en javanés: paklik)"],
+              ["Bayu (1997)", "4", "hermano menor (adik)"],
+            ],
+          },
+        },
+        {
+          h: "2. Cómo leer un esquema de árbol genealógico",
+          list: [
+            "Cada fila es una generación; la de mayor edad está arriba.",
+            "Una pareja aparece lado a lado, unida por una línea o un punto.",
+            "Los hijos cuelgan de la línea que está bajo sus propios padres, normalmente el mayor primero.",
+            "Cada recuadro muestra un nombre y unos años; un solo año significa que la persona vive, dos años son el nacimiento y el fallecimiento.",
+            "Los cónyuges que entraron a la familia por matrimonio (como Siti y Dewi) no tienen línea hacia arriba: sus propios padres pertenecen al árbol de su propia familia.",
+          ],
+        },
+        {
+          h: "3. Segundos matrimonios, hijos adoptados e hijastros",
+          p: [
+            "Las familias reales rara vez son tan ordenadas. Si Hasan se hubiera casado dos veces, ambas esposas estarían a su lado y cada hijo colgaría bajo la madre que le corresponde. Los hijos adoptados, de acogida o hijastros cuelgan bajo los padres que los criaron, con el tipo de parentesco indicado, para que nadie quede fuera ni se cuente dos veces.",
+          ],
+        },
+        {
+          h: "4. La misma familia como lista numerada",
+          p: [
+            "Para un libro familiar o el folleto de una reunión de trah (el gran linaje familiar javanés), una silsilah se suele escribir como lista numerada: cada persona recibe el número de su padre o madre más su propio orden de nacimiento, así el número muestra la línea de descendencia.",
+          ],
+          list: [
+            "1. Kromo Sentono (1905–1978) + Painem (1910–1985)",
+            "1.1. Hasan (1938–2011) + Siti (1942–2019)",
+            "1.1.1. Ahmad (1965) + Dewi (1968)",
+            "1.1.1.1. Rani (1994)",
+            "1.1.1.2. Bayu (1997)",
+            "1.1.2. Budi (1966)",
+          ],
+        },
+        {
+          h: "5. Plantilla: qué anotar de cada persona",
+          list: [
+            "Nombre completo y el nombre con el que la conocían.",
+            "Año o fecha de nacimiento, y de fallecimiento (un año aproximado está bien).",
+            "Lugar de nacimiento y dónde vive o vivió.",
+            "Padres, y si son biológicos, adoptivos, padrastros o de acogida.",
+            "Cónyuges, en orden, con los años de matrimonio (y de divorcio).",
+            "Hijos, el mayor primero.",
+            "Una foto y una nota breve: su trabajo, sus historias, dónde está enterrado.",
+          ],
+        },
+        {
+          h: "6. Haz tu propio esquema de árbol genealógico",
+          p: [
+            `En ${BRAND} agregas a las personas y cómo se relacionan, y el esquema se dibuja solo: las parejas lado a lado, los hijos bajo sus propios padres, las generaciones en filas. Tus familiares pueden agregar sus propias ramas, y puedes imprimir el árbol, guardarlo como PDF o imagen, o exportarlo a Excel o GEDCOM. Es gratis y privado, en el navegador o como app.`,
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "¿Qué contiene un esquema de árbol genealógico?",
+          a: "Nombres, años de nacimiento y fallecimiento, y las líneas que unen a las parejas y conectan a los hijos con sus padres, una generación por fila. Las fotos, los lugares y las notas son opcionales.",
+        },
+        {
+          q: "¿Cuántas generaciones debe mostrar un ejemplo de árbol genealógico?",
+          a: "Tres o cuatro generaciones (de los bisabuelos a los hijos más pequeños) bastan para mostrar cómo funciona un árbol genealógico; los árboles reales crecen a medida que los familiares agregan más.",
+        },
+        {
+          q: "¿Cómo escribo un árbol genealógico como lista?",
+          a: "Numera a la pareja de mayor edad con 1, a sus hijos con 1.1, 1.2 y así sucesivamente, y a cada nieto con el número de su padre o madre más su propio orden de nacimiento (1.1.1). Así el número muestra toda la línea de descendencia.",
+        },
+      ],
+    },
+    {
+      slug: "trah-dan-bani",
+      title: "Qué significan trah y bani: cómo organizar el árbol genealógico de una gran familia extendida",
+      description:
+        "Bani significa todos los descendientes de un antepasado (en árabe, “hijos de”); trah es la palabra javanesa. Cómo una familia extendida así construye un árbol genealógico compartido con cientos de miembros, rama por rama.",
+      published: PUBLISHED,
+      updated: BANI_RETUNED,
+      intro:
+        "En Indonesia, muchas familias grandes se organizan en torno a un antepasado común: un trah en las familias javanesas, un bani (del árabe “hijos de”) en muchas familias musulmanas, como “Bani Abdullah”. Un árbol genealógico compartido suele ser lo primero que quiere un grupo así, y también lo más difícil de mantener completo. Esta guía muestra cómo organizarlo.",
+      sections: [
+        {
+          h: "1. Qué es un trah o un bani",
+          p: [
+            "Un trah o un bani son todos los descendientes de una pareja de antepasados, a menudo cinco generaciones o más y cientos de personas, junto con sus cónyuges. Los miembros se reúnen en un encuentro anual, con frecuencia un halal bihalal o syawalan después del Eid, y muchos grupos organizan un arisan (una tanda o círculo de ahorro) o un comité familiar. Otras comunidades tienen sus propias formas, como la marga entre los batak.",
+          ],
+        },
+        {
+          h: "2. Acuerden la raíz y el alcance",
+          p: [
+            "Empiecen por la pareja fundadora (o por varias esposas o esposos, si hubo segundos matrimonios) y sus hijos. Cada hijo del fundador se convierte en una rama principal. Decidan desde el principio si se incluyen las familias de los cónyuges; normalmente solo se registra al cónyuge y su familia queda en su propio trah.",
+          ],
+        },
+        {
+          h: "3. Repartan el trabajo por ramas",
+          p: [
+            "Una sola persona no puede conocer a cientos de familiares. Pidan un contacto por cada rama principal, a menudo el nieto mayor o el primo más organizado, para que reúna y mantenga su rama. Una app de árbol genealógico compartido lo facilita: los editores de cada rama solo necesitan conocer su parte.",
+            "En Sakdulur, el propietario del árbol puede activar “Compartir por rama”, para que cada editor y lector solo vea y edite a las personas que se le compartieron. Los contactos de cada rama se invitan por correo electrónico o con un enlace que vence.",
+          ],
+        },
+        {
+          h: "4. Registren lo que necesitan las reuniones",
+          list: [
+            "Quién pertenece a qué rama y la generación de cada persona (anak, putu, buyut, etc.; consulta la guía de términos de parentesco).",
+            "Dónde vive cada uno ahora, para las invitaciones y para ver quién está cerca.",
+            "Quién ha fallecido, mostrado con respeto. Sakdulur puede marcar a los familiares fallecidos como Alm./Almh., con una cruz o con una marca neutra, según la religión de cada persona.",
+            "Los matrimonios que entran a la familia, los segundos matrimonios y los hijos adoptados o de acogida, para que nadie quede fuera.",
+          ],
+        },
+        {
+          h: "5. Manténganlo privado",
+          p: [
+            "Un árbol de trah contiene datos personales de muchas personas, incluidos menores. Guárdenlo en un árbol privado que solo puedan ver los miembros invitados, en lugar de un sitio web público o el enlace abierto de una hoja de cálculo. Cada árbol en Sakdulur es privado de forma predeterminada, y los datos nunca se venden.",
+          ],
+        },
+        {
+          h: "6. Úsenlo en la reunión",
+          p: [
+            "Impriman el árbol completo, o una rama, para el salón de la reunión, o compártanlo como imagen en el grupo de chat de la familia. Sakdulur puede imprimir el árbol, guardarlo como PDF o imagen y exportarlo como hoja de cálculo de Excel para las listas del comité.",
+            "Con el asistente de IA opcional activado, los miembros pueden hacer preguntas como “¿Qué parentesco tiene Rani con Budi?” en español, inglés o indonesio.",
+          ],
+        },
+        {
+          h: "7. Una familia, muchos árboles",
+          p: [
+            "Muchas personas pertenecen a varios trah: el de su padre, el de su madre y el de su cónyuge. Mantén un árbol separado para cada uno y copia una rama de un árbol a otro en lugar de escribirla dos veces.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "¿Qué significa bani en el nombre de una familia?",
+          a: "Bani significa “hijos de” en árabe. Una familia llamada “Bani Abdullah” son todos los descendientes de Abdullah (y de su esposa o esposas), en todas las generaciones, junto con sus cónyuges.",
+        },
+        {
+          q: "¿Cuál es la diferencia entre trah y bani?",
+          a: "Los dos significan todos los descendientes de un antepasado. Trah es la palabra javanesa; bani viene del árabe (“hijos de”) y es común en las familias musulmanas, normalmente seguida del nombre del antepasado, como en “Bani Abdullah”.",
+        },
+        {
+          q: "¿Cómo se gestiona un árbol genealógico con cientos de personas?",
+          a: "Dividiéndolo por ramas: un contacto por cada hijo del antepasado fundador mantiene su propia rama en una app de árbol genealógico compartida y privada, y el árbol completo se arma automáticamente.",
+        },
+        {
+          q: "¿Se puede imprimir el árbol genealógico de un trah para una reunión?",
+          a: `Sí. ${BRAND} puede imprimir el árbol completo o una rama, guardarlo como PDF o imagen y exportar la lista de miembros como hoja de cálculo de Excel.`,
+        },
+      ],
+    },
+    {
+      slug: "istilah-kekerabatan",
+      title: "Nombres javaneses de las generaciones y términos de parentesco indonesios (buyut, canggah, wareng, udheg-udheg)",
+      description:
+        "Las generaciones javanesas en orden: anak, putu, buyut, canggah, wareng, udheg-udheg, gantung siwur, gropak senthe, debog bosok, galih asem. Además ipar, besan, pakdhe, misanan y otros términos familiares indonesios, con sus equivalentes en español.",
+      published: PUBLISHED,
+      updated: RETUNED,
+      intro:
+        "El indonesio y el javanés tienen sus propias palabras para los parientes, y el javanés nombra cada generación hasta diez por encima y por debajo de ti. Esta referencia reúne los términos más comunes con sus equivalentes en español, para que puedas rotular correctamente un árbol genealógico.",
+      sections: [
+        {
+          h: "1. Las generaciones en javanés",
+          p: [
+            "El javanés usa la misma palabra para el antepasado y el descendiente a la misma distancia: tu buyut es tu bisabuelo, y tú eres el buyut de tu bisabuelo. A partir de la tercera generación, las palabras son idénticas en ambas direcciones.",
+          ],
+          table: {
+            head: ["Generación", "Hacia arriba (antepasados)", "Hacia abajo (descendientes)"],
+            rows: javaneseGenerations,
+          },
+        },
+        {
+          h: "2. Las mismas generaciones en indonesio y en español",
+          table: {
+            head: ["Javanés", "Indonesio", "Español"],
+            rows: [
+              ["anak", "anak", "hijo"],
+              ["putu", "cucu", "nieto"],
+              ["mbah, eyang", "kakek, nenek", "abuelo, abuela"],
+              ["buyut", "buyut; cicit (hacia abajo)", "bisabuelo; bisnieto"],
+              ["canggah", "canggah; piut (hacia abajo)", "tatarabuelo; tataranieto"],
+              ["wareng", "wareng", "trastatarabuelo; chozno"],
+              ["udheg-udheg", "udheg-udheg", "antepasado o descendiente de 6.ª generación"],
+              ["gantung siwur", "gantung siwur", "antepasado o descendiente de 7.ª generación"],
+            ],
+          },
+          p: [
+            "En el indonesio cotidiano se suele llegar solo hasta buyut y cicit; más allá se dice leluhur o nenek moyang (antepasados) y keturunan (descendientes), o se toman prestadas las palabras javanesas. La ortografía y el orden de las generaciones más lejanas varían según la región.",
+          ],
+        },
+        {
+          h: "3. Hermanos, tíos y primos",
+          table: {
+            head: ["Indonesio", "Javanés", "Español"],
+            rows: [
+              ["kakak / adik", "mas, mbak (kangmas, mbakyu) / adhi", "hermano mayor / menor"],
+              ["saudara kandung", "sedulur sekandung", "hermano de padre y madre"],
+              ["paman, om / bibi, tante", "pakdhe, budhe (hermano mayor del padre o la madre); paklik, bulik (hermano menor del padre o la madre)", "tío / tía"],
+              ["sepupu", "sedulur misanan (misan)", "primo hermano"],
+              ["sepupu dua kali", "sedulur mindhoan (mindho)", "primo segundo"],
+              ["sepupu tiga kali", "sedulur mentelu", "primo tercero"],
+              ["keponakan", "ponakan", "sobrino / sobrina"],
+            ],
+          },
+          p: [
+            "Pakdhe y budhe también se usan para los cónyuges de los hermanos mayores de tu padre o tu madre, y paklik y bulik para los cónyuges de sus hermanos menores. Que un tío sea pakdhe o paklik depende de su edad respecto a tu padre o tu madre, no respecto a ti.",
+          ],
+        },
+        {
+          h: "4. Parientes por matrimonio",
+          table: {
+            head: ["Indonesio", "Javanés", "Español"],
+            rows: [
+              ["suami / istri", "bojo, garwa", "esposo / esposa"],
+              ["mertua", "maratuwa", "suegro, suegra"],
+              ["menantu", "mantu", "yerno, nuera"],
+              ["ipar", "ipe", "cuñado, cuñada"],
+              ["besan", "besan", "consuegro, consuegra"],
+            ],
+          },
+          p: ["Besan tiene un equivalente exacto en español: consuegros: así se llaman entre sí los padres de dos personas casadas."],
+        },
+        {
+          h: "5. Tipos de padres e hijos",
+          table: {
+            head: ["Indonesio", "Español", "Significado"],
+            rows: [
+              ["kandung", "biológico", "padre, madre o hijo biológico"],
+              ["angkat", "adoptivo", "adoptado en la familia"],
+              ["tiri", "padrastro, madrastra; hijastro", "el hijo o el padre de un cónyuge de otro matrimonio"],
+              ["asuh", "de acogida", "criado por la familia sin adopción"],
+              ["wali", "tutor", "tutor legal o por costumbre"],
+              ["susuan", "de leche", "parentesco de leche: amamantados por la misma mujer, reconocido en el islam"],
+            ],
+          },
+          p: [
+            `${BRAND} registra cada uno de estos tipos de padres, y agrupa a los hermanos como de padre y madre, medios hermanos, hermanastros o de acogida. La app está disponible en español, inglés e indonesio.`,
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "¿Qué viene después de buyut?",
+          a: "En javanés: buyut (3.ª generación), canggah (4.ª), wareng (5.ª), udheg-udheg (6.ª), gantung siwur (7.ª), gropak senthe (8.ª), debog bosok (9.ª) y galih asem (10.ª). Se usan las mismas palabras para antepasados y descendientes.",
+        },
+        {
+          q: "¿Cuál es la diferencia entre pakdhe y paklik?",
+          a: "Pakdhe es el hermano mayor de tu padre o tu madre (o el esposo de su hermana mayor); paklik es el hermano menor de tu padre o tu madre (o el esposo de su hermana menor). Budhe y bulik son los equivalentes femeninos.",
+        },
+        {
+          q: "¿Qué significa besan?",
+          a: "Besan son los consuegros, los padres del cónyuge de tu hijo o hija: cuando dos hijos se casan, sus padres pasan a ser besan entre sí.",
+        },
+        {
+          q: "¿Qué es un cicit?",
+          a: "Cicit es la palabra indonesia para bisnieto, el hijo de tu nieto. En javanés esa misma persona es tu buyut.",
+        },
+      ],
+    },
+    {
+      slug: "gedcom",
+      title: "¿Qué es un archivo GEDCOM (.ged)? Cómo exportar un árbol genealógico a GEDCOM",
+      description:
+        "Un archivo GEDCOM (.ged) es el formato estándar para pasar un árbol genealógico entre apps de genealogía como MyHeritage, Ancestry, FamilySearch y Gramps. Qué contiene, cómo abrir, importar o convertir un archivo .ged y cómo exportar tu árbol a GEDCOM, Excel o JSON.",
+      published: PUBLISHED,
+      updated: GEDCOM_EXPANDED,
+      intro:
+        "GEDCOM (GEnealogical Data COMmunication) es el formato de archivo común de los programas de árboles genealógicos. Un archivo .ged guarda personas, familias y cómo se relacionan, para que un árbol hecho en una app se pueda abrir en otra. Esta guía explica qué contiene, cómo conseguir, abrir, importar y convertir uno, y cómo exportar tu árbol.",
+      sections: [
+        {
+          h: "1. Qué contiene un archivo GEDCOM",
+          list: [
+            "Personas (registros INDI): nombres, sexo, fechas y lugares de nacimiento y fallecimiento, y notas.",
+            "Familias (registros FAM): una pareja y sus hijos, con eventos de matrimonio y divorcio.",
+            "Cómo se vinculan los hijos con los padres, incluidos los hijos adoptados y de acogida.",
+            "Fechas aproximadas escritas como ABT (hacia), BEF (antes de) o AFT (después de).",
+          ],
+          p: [
+            "GEDCOM 5.5.1 es la versión que lee casi cualquier app de genealogía, incluidas MyHeritage, Ancestry, FamilySearch y Gramps. Es un archivo de texto plano, así que también es un archivo duradero de tu investigación.",
+          ],
+        },
+        {
+          h: "2. Cuándo usar GEDCOM",
+          list: [
+            "Para mover o copiar tu árbol a otra app o sitio web de genealogía.",
+            "Para tener una copia de seguridad independiente en un formato abierto.",
+            "Para compartir tu investigación con un familiar que usa otro programa.",
+          ],
+        },
+        {
+          h: "3. Cómo sacar un archivo GEDCOM de otra app",
+          p: [
+            "La mayoría de los sitios web y programas de genealogía, entre ellos Ancestry y MyHeritage, pueden exportar como archivo GEDCOM un árbol que administras. La opción suele estar en la configuración del árbol, con un nombre como Exportar o Descargar; el archivo se descarga con la extensión .ged. Los árboles grandes pueden tardar unos minutos en prepararse.",
+            "Exporta el árbol completo y no solo la vista de una persona. Los árboles compartidos y colaborativos que editan muchas personas a la vez pueden no ofrecer una exportación GEDCOM completa, y las fotos y otros archivos multimedia no forman parte de un archivo .ged: solo los datos de texto.",
+          ],
+        },
+        {
+          h: "4. Cómo abrir un archivo .ged",
+          p: [
+            "Para ver un archivo GEDCOM como árbol, impórtalo en una app o sitio web de genealogía, o ábrelo en un programa de escritorio como Gramps (gratuito y de código abierto). Un archivo .ged es texto plano, así que cualquier editor de texto también lo abre y muestra los registros en bruto, algo útil para revisar un nombre o una fecha:",
+          ],
+          list: [
+            "0 @I1@ INDI: el inicio de una persona, con un ID.",
+            "1 NAME Hasan /Wijaya/: el nombre, con el apellido entre barras.",
+            "1 BIRT, luego 2 DATE ABT 1938 y 2 PLAC Yogyakarta: un nacimiento hacia 1938 en Yogyakarta.",
+            "0 @F1@ FAM, luego 1 HUSB @I1@, 1 WIFE @I2@ y 1 CHIL @I3@: una familia que une a una pareja y un hijo.",
+          ],
+        },
+        {
+          h: "5. Cómo importar un archivo GEDCOM en otra app",
+          list: [
+            "Usa la opción de importar o subir de la app y elige el archivo .ged.",
+            "Impórtalo primero en un árbol nuevo y vacío, para que nada se fusione por error con un árbol existente y puedas borrarlo si el resultado no se ve bien.",
+            "Después revisa los nombres con caracteres especiales, las fechas aproximadas y parentescos como las adopciones, que algunas apps muestran de otra manera.",
+          ],
+        },
+        {
+          h: "6. Cómo convertir GEDCOM a Excel",
+          p: [
+            `Si el árbol está en ${BRAND}, sáltate GEDCOM y exporta directamente una hoja de cálculo de Excel: una fila por persona, con padres, parejas, fechas y lugares. Para un archivo .ged de otro lugar, un programa de genealogía como Gramps puede importarlo y exportar una hoja de cálculo (CSV) que se abre en Excel o Google Sheets.`,
+          ],
+        },
+        {
+          h: "7. Versiones de GEDCOM",
+          p: [
+            `GEDCOM 5.5.1 es la versión que casi todas las apps leen y escriben, y la que exporta ${BRAND}. GEDCOM 7, publicada en 2021, agrega funciones como un mejor soporte para archivos multimedia y varios idiomas, pero todavía no todas las apps la leen. Si una app rechaza un archivo, revisa qué versión espera.`,
+          ],
+        },
+        {
+          h: "8. Cómo exportar desde Sakdulur",
+          p: [
+            `En ${BRAND}, abre el árbol, entra a Ajustes y elige Exportar. Elige el árbol completo o una rama (una persona y sus descendientes, sus antepasados, ambos, o los parientes a unos pocos pasos de ella) y luego elige un formato:`,
+          ],
+          list: [
+            "GEDCOM (5.5.1): para MyHeritage, Ancestry, FamilySearch, Gramps y otras apps de árboles genealógicos.",
+            "Hoja de cálculo (Excel): una fila por persona; se abre en Excel, Google Sheets o WPS.",
+            "Respaldo completo (JSON): todo lo que Sakdulur guarda sobre el árbol.",
+            "Imagen (PNG) o Imprimir o guardar como PDF: una imagen del árbol para compartir o imprimir.",
+          ],
+        },
+        {
+          h: "9. Conviene saber",
+          p: [
+            "Los archivos (GEDCOM, Excel y JSON) los pueden descargar los propietarios del árbol; cualquier miembro puede guardar o imprimir el árbol como imagen. GEDCOM 5.5.1 no tiene un código para cada tipo de parentesco, así que los padrastros, tutores y padres de leche se exportan como vínculos de padre o madre con una nota que indica el tipo, y algunos detalles pueden verse distintos al importarlos en otra app. Sakdulur no importa archivos GEDCOM.",
+          ],
+        },
+      ],
+      faq: [
+        {
+          q: "¿Qué es un archivo .ged?",
+          a: "Un archivo .ged es un archivo GEDCOM: un archivo de texto plano con las personas, las familias y los parentescos de un árbol genealógico, que puede leer casi cualquier app de genealogía.",
+        },
+        {
+          q: "¿Puedo exportar mi árbol genealógico desde Sakdulur?",
+          a: "Sí. Los propietarios del árbol pueden exportar el árbol completo o una rama a GEDCOM, a una hoja de cálculo de Excel o a un respaldo completo en JSON, y cualquier persona del árbol puede imprimirlo o guardarlo como imagen.",
+        },
+        {
+          q: "¿Qué apps pueden abrir un archivo GEDCOM?",
+          a: "Casi todas las apps y sitios web de genealogía, incluidos MyHeritage, Ancestry, FamilySearch y Gramps.",
+        },
+        {
+          q: "¿Puedo descargar un archivo GEDCOM de Ancestry?",
+          a: "Sí. La mayoría de los sitios de genealogía, Ancestry incluido, te permiten exportar como archivo GEDCOM un árbol que administras, normalmente desde la configuración del árbol. Las fotos no se incluyen en el archivo.",
+        },
+        {
+          q: "¿Cómo abro un archivo GEDCOM?",
+          a: "Impórtalo en una app o sitio web de genealogía, o ábrelo en un programa de escritorio como Gramps para verlo como árbol. Como es texto plano, un editor de texto también muestra los registros en bruto.",
+        },
+        {
+          q: "¿Cómo convierto GEDCOM a Excel?",
+          a: `Si el árbol está en ${BRAND}, expórtalo directamente a Excel. Para un archivo .ged de otro lugar, impórtalo en un programa de genealogía como Gramps y exporta una hoja de cálculo (CSV), que se abre en Excel o Google Sheets.`,
+        },
+        {
+          q: "¿Sakdulur puede importar un archivo GEDCOM?",
+          a: `Por ahora no. ${BRAND} exporta GEDCOM (5.5.1), Excel y JSON; para empezar un árbol en ${BRAND}, agrega a las personas directamente o, si el asistente de IA del árbol está activado, conversando.`,
+        },
+      ],
+    },
+  ];
+}
+
 export function guides(locale: string): Guide[] {
-  return locale === "id" ? guidesId() : guidesEn();
+  if (locale === "id") return guidesId();
+  if (locale === "es") return guidesEs();
+  return guidesEn();
 }
 
 export function guide(locale: string, slug: string): Guide | undefined {

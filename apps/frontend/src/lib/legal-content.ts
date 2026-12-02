@@ -1,4 +1,5 @@
-// Privacy Policy and Terms of Service, in English and Indonesian.
+// Privacy Policy and Terms of Service, in English and Indonesian. Spanish readers get the English text with a
+// note that it is the binding version (no unreviewed legal translation).
 // Operator details default to the current operator and can be overridden per deployment with env vars.
 // Keep both languages in step, and bump LEGAL_UPDATED whenever the meaning changes.
 
@@ -16,7 +17,7 @@ const contact = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "fahmialfareza97@gmail.
 export const contactEmail = contact;
 const site = (process.env.NEXT_PUBLIC_APP_URL || "").replace(/^https?:\/\//, "") || BRAND;
 
-export function privacyPolicy(locale: string): LegalDoc {
+function privacyPolicyText(locale: string): LegalDoc {
   if (locale === "id") {
     return {
       title: "Kebijakan Privasi",
@@ -337,7 +338,7 @@ export function privacyPolicy(locale: string): LegalDoc {
   };
 }
 
-export function terms(locale: string): LegalDoc {
+function termsText(locale: string): LegalDoc {
   if (locale === "id") {
     return {
       title: "Ketentuan Layanan",
@@ -540,4 +541,18 @@ export function terms(locale: string): LegalDoc {
       { h: "13. Contact", p: [`${operator} — ${contact}`] },
     ],
   };
+}
+
+const SPANISH_NOTE = "Este documento solo está disponible en inglés por ahora; la versión en inglés es la vinculante.";
+
+function withSpanishNote(doc: LegalDoc, locale: string): LegalDoc {
+  return locale === "es" ? { ...doc, intro: `${SPANISH_NOTE} ${doc.intro}` } : doc;
+}
+
+export function privacyPolicy(locale: string): LegalDoc {
+  return withSpanishNote(privacyPolicyText(locale), locale);
+}
+
+export function terms(locale: string): LegalDoc {
+  return withSpanishNote(termsText(locale), locale);
 }

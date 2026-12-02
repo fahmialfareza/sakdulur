@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { IntlProvider } from "use-intl";
 import type { Locale } from "@/i18n/config";
 import en from "../../frontend/messages/en.json";
+import es from "../../frontend/messages/es.json";
 import id from "../../frontend/messages/id.json";
 import { currentLocale } from "./locale";
 
-const MESSAGES = { en, id } as const;
+const MESSAGES = { en, id, es } as const;
 
 /** The website's messages and settings (apps/frontend src/i18n/request.ts); the language changes in place. */
 export function IntlRoot({ children }: { children: React.ReactNode }) {

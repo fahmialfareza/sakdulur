@@ -34,7 +34,7 @@ This file is the shared project guide for GitHub Copilot, Codex, and Claude Code
 
 - Follow the existing Next.js App Router structure (`src/app/[locale]/` with `(marketing)`, `(auth)`, `(app)` route groups; locale-free URLs via middleware rewrite) and component patterns; see `apps/frontend/README.md`.
 - The browser never calls the Go API directly: use the TanStack Query hooks in `src/lib/api/hooks.ts`, which go through the `/api/proxy` BFF route; sessions live in httpOnly cookies.
-- Every UI string goes in both `messages/en.json` and `messages/id.json`; use the design tokens in `src/app/globals.css`.
+- Every UI string goes in `messages/en.json`, `messages/id.json` and `messages/es.json` (`pnpm --filter frontend check-messages` checks the keys match); use the design tokens in `src/app/globals.css`.
 - Use `pnpm` for dependencies and scripts.
 - Respect the current TypeScript and lint configuration instead of introducing alternative tooling.
 - Validate with the narrowest relevant `pnpm` script, usually lint, type-check, or build for the affected surface.

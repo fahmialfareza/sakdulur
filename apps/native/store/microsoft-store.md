@@ -34,9 +34,10 @@ visible report action; no input device is a minimum requirement; reviewers get t
      sharing, no chat between strangers); no purchases; no ads; generative AI: yes; collects personal info
      (name, email) to run accounts. Expect "3+/Everyone" with interactive elements "Users interact".
    - **Packages:** upload both `.msix` files (x64 and Arm64) into the same submission.
-   - **Store listings:** English (United States) and Indonesian, text below; screenshots
-     `fastlane/screenshots/windows/{en-US,id}/windows-0{1…5}-*.png` (2560×1600) in that order; Store logos come from
-     the package (no extra logo needed). Make the language with the most users the first one shown if asked.
+   - **Store listings:** English (United States), Indonesian and Spanish (Spain, es-ES), text below; screenshots
+     `fastlane/screenshots/windows/{en-US,id}/windows-0{1…5}-*.png` (2560×1600) in that order (Spanish reuses the
+     en-US ones for now); Store logos come from the package (no extra logo needed). Make the language with the most
+     users the first one shown if asked.
    - **Submission options > Notes for certification:** the reviewer steps below.
 5. **Submit for certification.** Usually 1–3 business days.
 
@@ -90,7 +91,7 @@ PRIVATE BY DEFAULT
 • No ads, and your data is never sold
 • Export a tree as a picture, Excel or GEDCOM, download your data, or delete your account anytime
 
-In English or Bahasa Indonesia, light or dark. Free. Needs an internet connection.
+In English, Bahasa Indonesia or Spanish, light or dark. Free. Needs an internet connection.
 
 **What's new in this version:**
 First release on Windows: relationship kinds (birth, adoptive, step, foster, guardian, milk), partner status
@@ -140,7 +141,7 @@ PRIVAT SEJAK AWAL
 • Tanpa iklan, dan data Anda tidak pernah dijual
 • Ekspor pohon sebagai gambar, Excel, atau GEDCOM, unduh data Anda, atau hapus akun kapan saja
 
-Dalam Bahasa Indonesia atau Inggris, mode terang atau gelap. Gratis. Memerlukan koneksi internet.
+Dalam Bahasa Inggris, Bahasa Indonesia, atau Spanyol, mode terang atau gelap. Gratis. Memerlukan koneksi internet.
 
 **Yang baru di versi ini:**
 Rilis pertama di Windows: jenis hubungan (kandung, angkat, tiri, asuh, wali, susuan), status pasangan dengan
@@ -149,6 +150,59 @@ tanggal nikah dan cerai, saudara dikelompokkan (kandung, seayah/seibu, tiri, asu
 **Kata pencarian (7):** silsilah keluarga; pohon keluarga; trah; bani; genealogi; family tree; GEDCOM
 
 **Hak cipta:** © 2026 Fahmi Alfareza
+
+## Listing: Spanish (es-ES)
+
+**Product name:** Sakdulur
+
+**Short title:** Sakdulur: Árbol genealógico
+
+**Short description:**
+Crea en familia un árbol genealógico privado: padres, parejas e hijos a lo largo de las generaciones, fotos e
+historias, y un asistente al que puedes preguntarle chateando.
+
+**Description:**
+
+Sakdulur es un árbol genealógico privado que construyes junto con tu familia.
+
+"Sak dulur" significa "una sola familia" en javanés. Traza padres, parejas e hijos a lo largo de las generaciones,
+agrega fotos e historias, e invita a tus parientes a completar sus propias ramas. Sirve tanto para un hogar pequeño
+como para todo un clan familiar con cientos de miembros.
+
+UN ÁRBOL GENEALÓGICO DE VERDAD
+• Parejas lado a lado, hijos debajo de sus propios padres, ancestros y descendientes juntos
+• Segundas nupcias, divorcios y compromisos, cada hijo bajo la pareja correcta
+• Padres biológicos, adoptivos, padrastros, de acogida, tutores y de leche, con las líneas de acogida y de padrastros
+  punteadas
+• Registra fechas (incluso "hacia 1920"), lugares, fotos, notas y, si quieres, la religión de quienes ya fallecieron
+
+CONSTRÚYELO EN FAMILIA
+• Invita a tus parientes como editores o lectores con un enlace
+• Comparte una rama con quienes mejor la conocen
+• Ten tu propio árbol, el de tu pareja y el de tus suegros, y copia una rama de uno a otro en vez de escribirla dos
+  veces
+
+PREGUNTA Y ACTUALIZA CHATEANDO
+• "¿Quién es el papá de Ayu?" o "Agrega a Rani como hija de Ayu, nacida en 1994."
+• Nada se guarda hasta que presionas Aplicar, y el asistente nunca borra nada
+• El propietario del árbol decide si lo activa
+• Las respuestas las genera una IA y pueden equivocarse; reporta cualquier respuesta desde el chat con un clic
+
+PRIVADO DESDE EL INICIO
+• Cada árbol es privado: solo las personas que invitas pueden verlo
+• Sin anuncios, y tus datos nunca se venden
+• Exporta un árbol como imagen, Excel o GEDCOM, descarga tus datos o elimina tu cuenta cuando quieras
+
+En español, inglés o indonesio, modo claro u oscuro. Gratis. Requiere conexión a internet.
+
+**What's new in this version (Novedades):**
+Primera versión en Windows: tipos de relación (biológica, adoptiva, padrastros, de acogida, tutela, de leche),
+estado de pareja con fechas de matrimonio y divorcio, hermanos agrupados en hermanos, medios hermanos, hermanastros y
+de acogida, y un árbol más claro.
+
+**Search terms (7):** árbol genealógico; genealogía; árbol familiar; ancestros; historia familiar; GEDCOM; linaje
+
+**Copyright:** © 2026 Fahmi Alfareza
 
 ## Notes for certification
 

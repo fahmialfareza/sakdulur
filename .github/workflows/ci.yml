@@ -34,6 +34,9 @@ jobs:
       - name: Type-check
         run: pnpm --filter frontend check-types
 
+      - name: Message keys
+        run: pnpm --filter frontend check-messages
+
       - name: Build
         run: pnpm --filter frontend build
 

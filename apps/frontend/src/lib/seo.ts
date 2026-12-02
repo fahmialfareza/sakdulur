@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { locales, OG_LOCALES, isLocale } from "@/i18n/config";
 import { BRAND } from "./brand";
 
 /** The language URL of a public page: localePath("id", "/") = "/id", localePath("en", "/privacy") = "/en/privacy". */
@@ -14,7 +15,7 @@ export function localePath(locale: string, path: string) {
 export function languageAlternates(path: string, locale: string): NonNullable<Metadata["alternates"]> {
   return {
     canonical: localePath(locale, path),
-    languages: { en: localePath("en", path), id: localePath("id", path), "x-default": localePath("en", path) },
+    languages: { ...Object.fromEntries(locales.map((l) => [l, localePath(l, path)])), "x-default": localePath("en", path) },
     // <link rel="alternate" type="text/plain"> to the plain summary for AI assistants.
     types: { "text/plain": "/llms.txt" },
   };
@@ -34,8 +35,7 @@ export function pageSocial(path: string, locale: string, title: string, descript
       title,
       description,
       url: localePath(locale, path),
-      locale: locale === "id" ? "id_ID" : "en_US",
-      alternateLocale: locale === "id" ? ["en_US"] : ["id_ID"],
+      ...openGraphLocales(locale),
       images: [SHARE_IMAGE],
     },
     twitter: { card: "summary_large_image", title, description, images: [SHARE_IMAGE.url] },
@@ -45,4 +45,10 @@ export function pageSocial(path: string, locale: string, title: string, descript
 /** <script type="application/ld+json"> payload; "<" is escaped so text can never close the tag. */
 export function jsonLd(data: unknown) {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
+}
+
+/** og:locale of a page and og:locale:alternate for its other languages. */
+export function openGraphLocales(locale: string) {
+  const current = isLocale(locale) ? locale : "en";
+  return { locale: OG_LOCALES[current], alternateLocale: locales.filter((l) => l !== current).map((l) => OG_LOCALES[l]) };
 }

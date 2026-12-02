@@ -54,9 +54,10 @@ end
 
 # What's New for a build: the same text as its Play release notes (metadata/android/<locale>/changelogs/<build>.txt,
 # else default.txt), in a folder deliver reads as metadata (only release_notes.txt, so nothing else changes).
+# Play's Latin American Spanish (es-419) is Apple's Mexican Spanish (es-MX); es-ES is the same code on both.
 def release_notes_metadata(build)
   dir = Dir.mktmpdir("sakdulur-release-notes")
-  { "en-US" => "en-US", "id" => "id" }.each do |play, apple|
+  { "en-US" => "en-US", "id" => "id", "es-419" => "es-MX", "es-ES" => "es-ES" }.each do |play, apple|
     changelogs = File.join(FL, "metadata", "android", play, "changelogs")
     file = [File.join(changelogs, "#{build}.txt"), File.join(changelogs, "default.txt")].find { |f| File.exist?(f) }
     UI.user_error!("No release notes for #{play}: write #{changelogs}/#{build}.txt") unless file

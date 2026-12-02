@@ -86,6 +86,7 @@ $manifest = @"
   <Resources>
     <Resource Language="id-ID" />
     <Resource Language="en-US" />
+    <Resource Language="es-ES" />
   </Resources>
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />

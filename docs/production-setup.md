@@ -65,7 +65,7 @@ and Secrets, Production).
 | `ANDROID_APP_PACKAGE`, `ANDROID_CERT_SHA256` | runtime (mobile) | Package name and signing fingerprints; serves `/.well-known/assetlinks.json` |
 
 **Language:** the account's language (applied at sign-in), then the `NEXT_LOCALE` cookie, then the visitor's
-country (Indonesia → Indonesian, elsewhere → English), then the browser's Accept-Language. The country comes from
+country (Indonesia → Indonesian, Spanish-speaking countries → Spanish, elsewhere → English), then the browser's Accept-Language. The country comes from
 the zone's Transform Rule "Visitor country for the site's language pick" (Rules > Transform Rules > Request Header,
 free plan): on `sakdulur.com` / `www.sakdulur.com` it sets `x-sakdulur-country` to `ip.src.country`, overwriting any
 value the browser sent; `edge/worker.ts` falls back to `request.cf.country` and `CF-IPCountry`. Changing the language while signed in saves it on the
@@ -117,9 +117,9 @@ part of the project. `pnpm --filter frontend build:pages` (`apps/frontend/script
 
 ## SEO and AI search
 
-- Public pages have a URL per language: `/en`, `/id`, `/en/privacy`, `/id/terms`, ... (hreflang + self canonical;
+- Public pages have a URL per language: `/en`, `/id`, `/es`, `/en/privacy`, `/id/terms`, `/es/guides`, ... (hreflang + self canonical;
   `x-default` is the English URL). The plain `/`, `/privacy` and `/terms` pick the language per visitor and point
-  their canonical to that language's URL. Old `?lang=en|id` URLs redirect (301) to these. Everything under
+  their canonical to that language's URL. Old `?lang=en|id|es` URLs redirect (301) to these. Everything under
   `/app`, `/auth`, `/invite` and `/api` is disallowed in `robots.txt`.
 - Landing page carries JSON-LD (Organization, WebSite, WebApplication, FAQPage). `/llms.txt` summarizes Sakdulur for
   AI assistants. `robots.txt` explicitly allows AI crawlers (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot,

@@ -593,8 +593,11 @@ const assistantMaxRounds = 6
 
 func assistantSystemPrompt(treeName, askerName, locale string, canWrite bool) string {
 	lang := "English"
-	if locale == "id" {
+	switch locale {
+	case "id":
 		lang = "Indonesian"
+	case "es":
+		lang = "Spanish"
 	}
 	return fmt.Sprintf(`You are the assistant of Sakdulur, a private family tree app. You answer questions about the family tree %q using only the tools, which read this tree. Today is %s.
 

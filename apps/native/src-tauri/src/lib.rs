@@ -81,11 +81,11 @@ fn open_outside_now(app: &AppHandle, url: &Url) {
     }
 }
 
-/// The website's public pages (Privacy, Terms, with or without /en and /id), which the app links to by path
+/// The website's public pages (Privacy, Terms, with or without /en, /id and /es), which the app links to by path
 /// (apps/frontend native-bridge.tsx turns those links into navigations). The app's "/" is its own start.
 fn public_page(url: &Url) -> Option<&str> {
     let path = url.path().trim_end_matches('/');
-    let page = path.strip_prefix("/en").or_else(|| path.strip_prefix("/id")).unwrap_or(path);
+    let page = ["/en", "/id", "/es"].iter().find_map(|l| path.strip_prefix(l)).unwrap_or(path);
     let localized = page.len() != path.len();
     (matches!(page, "/privacy" | "/terms") || (localized && page.is_empty())).then_some(path)
 }
@@ -425,6 +425,7 @@ mod tests {
         assert_eq!(public("tauri://localhost/privacy").as_deref(), Some("/privacy"));
         assert_eq!(public("http://tauri.localhost/id/terms/").as_deref(), Some("/id/terms"));
         assert_eq!(public("tauri://localhost/en").as_deref(), Some("/en"));
+        assert_eq!(public("tauri://localhost/es/privacy").as_deref(), Some("/es/privacy"));
         for p in ["tauri://localhost/", "tauri://localhost/app", "tauri://localhost/auth/login", "tauri://localhost/welcome", "tauri://localhost/entries", "tauri://localhost/privacy-old"] {
             assert_eq!(public(p), None, "{p}");
         }

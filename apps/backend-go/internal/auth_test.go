@@ -522,6 +522,12 @@ func TestAccountLocale(t *testing.T) {
 	if me["locale"] != "id" {
 		t.Errorf("locale not saved: %v", me)
 	}
+	if res := callWith(t, token, "PATCH", "/api/me", map[string]any{"locale": "es"}); res.Status != 200 || res.data().(map[string]any)["locale"] != "es" {
+		t.Errorf("set Spanish: %d %v", res.Status, res.Body)
+	}
+	if res := callWith(t, token, "PATCH", "/api/me", map[string]any{"locale": "id"}); res.Status != 200 {
+		t.Errorf("back to Indonesian: %d", res.Status)
+	}
 	// Changing the name keeps the language.
 	res = callWith(t, token, "PATCH", "/api/me", map[string]any{"name": "Alice A."})
 	if res.Status != 200 || res.data().(map[string]any)["locale"] != "id" {

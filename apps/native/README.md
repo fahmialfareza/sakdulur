@@ -8,7 +8,7 @@ device), and app changes ship with store releases, not with website deploys.
 
 | Piece | Where |
 | --- | --- |
-| Entry, routes (the website's paths without `/en`, `/id`), providers | `src/main.tsx`, `src/pages/*` |
+| Entry, routes (the website's paths without `/en`, `/id`, `/es`), providers | `src/main.tsx`, `src/pages/*` |
 | The website's components and messages, imported as `@/…` | `vite.config.ts` (aliases), `../frontend/src`, `../frontend/messages` |
 | `next/link`, `next/navigation`, `next-intl` stand-ins (react-router, use-intl) | `src/shims/*` |
 | API client with the session in the app (bearer tokens, refresh) instead of the website's cookies and `/api/proxy` | `src/native/api-client.ts`, `src/native/session.ts` (replaces `frontend/src/lib/api/client.ts`) |
