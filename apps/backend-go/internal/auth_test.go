@@ -80,9 +80,9 @@ func clearRateLimits() {
 		return
 	}
 	ctx := context.Background()
-	iter := RedisClient.Scan(ctx, 0, redisKeyPrefix+"rl:*", 100).Iterator()
-	for iter.Next(ctx) {
-		RedisClient.Del(ctx, iter.Val())
+	keys := RedisClient.Scan(ctx, 0, redisKeyPrefix+"rl:*", 100).Iterator()
+	for key := range keys.Vals(ctx) {
+		RedisClient.Del(ctx, key)
 	}
 }
 
