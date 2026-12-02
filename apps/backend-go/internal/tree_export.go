@@ -140,33 +140,41 @@ func (d *exportData) names(ids []string) string {
 	return strings.Join(out, ", ")
 }
 
-var kindLabels = map[string][2]string{ // en, id
-	"adopted": {"adopted", "angkat"}, "step": {"step", "tiri"}, "foster": {"foster", "asuh"},
-	"guardian": {"guardian", "wali"}, "milk": {"milk", "susuan"},
-	"married": {"married", "menikah"}, "divorced": {"divorced", "cerai"}, "separated": {"separated", "pisah"},
-	"engaged": {"engaged", "tunangan"}, "partner": {"partner", "pasangan"},
+// exportLang is the index of an export language in the label triples below: en, id, es.
+func exportLang(lang string) int {
+	switch lang {
+	case "id":
+		return 1
+	case "es":
+		return 2
+	}
+	return 0
 }
 
-func kindLabelOrEmpty(kind string, id bool) string {
+var kindLabels = map[string][3]string{ // en, id, es
+	"adopted": {"adopted", "angkat", "adopción"}, "step": {"step", "tiri", "por matrimonio"}, "foster": {"foster", "asuh", "acogida"},
+	"guardian": {"guardian", "wali", "tutela"}, "milk": {"milk", "susuan", "de leche"},
+	"married": {"married", "menikah", "casados"}, "divorced": {"divorced", "cerai", "divorciados"}, "separated": {"separated", "pisah", "separados"},
+	"engaged": {"engaged", "tunangan", "comprometidos"}, "partner": {"partner", "pasangan", "pareja"},
+}
+
+func kindLabelOrEmpty(kind, lang string) string {
 	if kind == "" {
 		return ""
 	}
-	return kindLabel(kind, id)
+	return kindLabel(kind, lang)
 }
 
-func kindLabel(kind string, id bool) string {
+func kindLabel(kind, lang string) string {
 	l, ok := kindLabels[kind]
 	if !ok {
 		return kind
 	}
-	if id {
-		return l[1]
-	}
-	return l[0]
+	return l[exportLang(lang)]
 }
 
 // linkedNames lists people with the kind of each link, e.g. "Siti (asuh), Budi".
-func (d *exportData) linkedNames(ids []string, id bool, kindOf func(other string) string) string {
+func (d *exportData) linkedNames(ids []string, kindOf func(other string) string) string {
 	var out []string
 	for _, other := range ids {
 		p := d.byID[other]
@@ -183,42 +191,53 @@ func (d *exportData) linkedNames(ids []string, id bool, kindOf func(other string
 }
 
 // partnerNote: "cerai, menikah 1975" / "married 1975"; empty for a married couple without a date.
-func (d *exportData) partnerNote(a, b string, id bool) string {
+func (d *exportData) partnerNote(a, b, lang string) string {
 	c := d.couples[[2]string{a, b}]
 	var parts []string
 	if c.Status != "" {
-		parts = append(parts, kindLabel(c.Status, id))
+		parts = append(parts, kindLabel(c.Status, lang))
 	}
 	if c.StartDate != nil {
-		parts = append(parts, kindLabel("married", id)+" "+readableDate(c.StartDate, c.StartDatePrecision, c.StartDateQualifier, id))
+		parts = append(parts, kindLabel("married", lang)+" "+readableDate(c.StartDate, c.StartDatePrecision, c.StartDateQualifier, lang))
 	}
 	return strings.Join(parts, ", ")
 }
 
-// readableDate: "12 May 1980", "May 1980", "1980", with "about"/"before"/"after" in the export language.
-func readableDate(t *time.Time, precision, qualifier string, id bool) string {
+var exportMonths = [3][]string{
+	{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"},
+	{"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"},
+	{"enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"},
+}
+
+var exportQualifiers = [3]map[string]string{
+	{"about": "about", "before": "before", "after": "after"},
+	{"about": "sekitar", "before": "sebelum", "after": "setelah"},
+	{"about": "aprox.", "before": "antes de", "after": "después de"},
+}
+
+// readableDate: "12 May 1980", "May 1980", "1980" (Spanish "12 de mayo de 1980"), with "about"/"before"/"after"
+// in the export language.
+func readableDate(t *time.Time, precision, qualifier, lang string) string {
 	if t == nil || t.IsZero() {
 		return ""
 	}
 	u := t.UTC()
-	months := []string{"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"}
-	if id {
-		months = []string{"Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"}
+	li := exportLang(lang)
+	month := exportMonths[li][u.Month()-1]
+	sep := " "
+	if lang == "es" {
+		sep = " de "
 	}
 	var s string
 	switch precision {
 	case precisionYear:
 		s = fmt.Sprint(u.Year())
 	case precisionMonth:
-		s = fmt.Sprintf("%s %d", months[u.Month()-1], u.Year())
+		s = fmt.Sprintf("%s%s%d", month, sep, u.Year())
 	default:
-		s = fmt.Sprintf("%d %s %d", u.Day(), months[u.Month()-1], u.Year())
+		s = fmt.Sprintf("%d%s%s%s%d", u.Day(), sep, month, sep, u.Year())
 	}
-	q := map[string]string{"about": "about", "before": "before", "after": "after"}
-	if id {
-		q = map[string]string{"about": "sekitar", "before": "sebelum", "after": "setelah"}
-	}
-	if w, ok := q[qualifier]; ok {
+	if w, ok := exportQualifiers[li][qualifier]; ok {
 		s = w + " " + s
 	}
 	return s
@@ -234,17 +253,12 @@ func birthOf(p *Person) *time.Time {
 // ---- Excel ----
 
 func (d *exportData) xlsx(lang string) ([]byte, error) {
-	id := lang == "id"
-	tr := func(en, idn string) string {
-		if id {
-			return idn
-		}
-		return en
-	}
-	gender := map[string]string{"male": tr("Male", "Laki-laki"), "female": tr("Female", "Perempuan"), "other": tr("Other", "Lainnya"), "unknown": ""}
-	status := map[string]string{"alive": tr("Living", "Masih hidup"), "deceased": tr("Deceased", "Sudah meninggal")}
-	religion := map[string]string{"islam": "Islam", "protestant": tr("Protestant", "Kristen"), "catholic": tr("Catholic", "Katolik"),
-		"hindu": "Hindu", "buddhist": tr("Buddhist", "Buddha"), "confucian": tr("Confucian", "Konghucu"), "other": tr("Other", "Lainnya")}
+	li := exportLang(lang)
+	tr := func(en, idn, es string) string { return [3]string{en, idn, es}[li] }
+	gender := map[string]string{"male": tr("Male", "Laki-laki", "Hombre"), "female": tr("Female", "Perempuan", "Mujer"), "other": tr("Other", "Lainnya", "Otro"), "unknown": ""}
+	status := map[string]string{"alive": tr("Living", "Masih hidup", "Con vida"), "deceased": tr("Deceased", "Sudah meninggal", "Fallecido/a")}
+	religion := map[string]string{"islam": tr("Islam", "Islam", "Islam"), "protestant": tr("Protestant", "Kristen", "Cristiana (protestante)"), "catholic": tr("Catholic", "Katolik", "Católica"),
+		"hindu": tr("Hindu", "Hindu", "Hindú"), "buddhist": tr("Buddhist", "Buddha", "Budista"), "confucian": tr("Confucian", "Konghucu", "Confucianista"), "other": tr("Other", "Lainnya", "Otra")}
 
 	people := append([]*Person{}, d.people...)
 	sort.SliceStable(people, func(i, j int) bool { return strings.ToLower(people[i].Name) < strings.ToLower(people[j].Name) })
@@ -252,12 +266,12 @@ func (d *exportData) xlsx(lang string) ([]byte, error) {
 	for _, p := range people {
 		peopleRows = append(peopleRows, []string{
 			p.Name, p.Nickname, gender[p.Gender], status[p.Status], religion[p.Religion],
-			readableDate(birthOf(p), p.BirthDatePrecision, p.BirthDateQualifier, id), p.BirthPlace,
-			readableDate(p.DeathDate, p.DeathDatePrecision, p.DeathDateQualifier, id), p.DeathPlace,
+			readableDate(birthOf(p), p.BirthDatePrecision, p.BirthDateQualifier, lang), p.BirthPlace,
+			readableDate(p.DeathDate, p.DeathDatePrecision, p.DeathDateQualifier, lang), p.DeathPlace,
 			p.Address, p.Phone,
-			d.linkedNames(d.parents[p.ID], id, func(o string) string { return kindLabelOrEmpty(d.linkKind[[2]string{o, p.ID}], id) }),
-			d.linkedNames(d.partners[p.ID], id, func(o string) string { return d.partnerNote(p.ID, o, id) }),
-			d.linkedNames(d.children[p.ID], id, func(o string) string { return kindLabelOrEmpty(d.linkKind[[2]string{p.ID, o}], id) }),
+			d.linkedNames(d.parents[p.ID], func(o string) string { return kindLabelOrEmpty(d.linkKind[[2]string{o, p.ID}], lang) }),
+			d.linkedNames(d.partners[p.ID], func(o string) string { return d.partnerNote(p.ID, o, lang) }),
+			d.linkedNames(d.children[p.ID], func(o string) string { return kindLabelOrEmpty(d.linkKind[[2]string{p.ID, o}], lang) }),
 			p.Notes,
 		})
 	}
@@ -272,16 +286,16 @@ func (d *exportData) xlsx(lang string) ([]byte, error) {
 	}
 	return writeXLSX(d.tree.Name, []xlsxSheet{
 		{
-			Name: tr("People", "Orang"),
-			Header: []string{tr("Name", "Nama"), tr("Nickname", "Panggilan"), tr("Gender", "Jenis kelamin"), tr("Status", "Status"), tr("Religion", "Agama"),
-				tr("Birth date", "Tanggal lahir"), tr("Birth place", "Tempat lahir"), tr("Date of death", "Tanggal wafat"), tr("Place of death", "Tempat wafat"),
-				tr("Address", "Alamat"), tr("Phone", "Telepon"), tr("Parents", "Orang tua"), tr("Partners", "Pasangan"), tr("Children", "Anak"), tr("Notes", "Catatan")},
+			Name: tr("People", "Orang", "Personas"),
+			Header: []string{tr("Name", "Nama", "Nombre"), tr("Nickname", "Panggilan", "Apodo"), tr("Gender", "Jenis kelamin", "Sexo"), tr("Status", "Status", "Estado"), tr("Religion", "Agama", "Religión"),
+				tr("Birth date", "Tanggal lahir", "Fecha de nacimiento"), tr("Birth place", "Tempat lahir", "Lugar de nacimiento"), tr("Date of death", "Tanggal wafat", "Fecha de fallecimiento"), tr("Place of death", "Tempat wafat", "Lugar de fallecimiento"),
+				tr("Address", "Alamat", "Dirección"), tr("Phone", "Telepon", "Teléfono"), tr("Parents", "Orang tua", "Padres"), tr("Partners", "Pasangan", "Parejas"), tr("Children", "Anak", "Hijos"), tr("Notes", "Catatan", "Notas")},
 			Widths: []float64{28, 14, 13, 15, 12, 18, 18, 18, 18, 32, 16, 32, 28, 40, 50},
 			Rows:   peopleRows,
 		},
 		{
-			Name:   tr("Families", "Keluarga"),
-			Header: []string{tr("Family", "Keluarga"), tr("Centered on", "Pusat"), tr("Partners", "Pasangan"), tr("Children", "Anak")},
+			Name:   tr("Families", "Keluarga", "Familias"),
+			Header: []string{tr("Family", "Keluarga", "Familia"), tr("Centered on", "Pusat", "Centrada en"), tr("Partners", "Pasangan", "Parejas"), tr("Children", "Anak", "Hijos")},
 			Widths: []float64{28, 28, 32, 50},
 			Rows:   famRows,
 		},
@@ -470,7 +484,7 @@ func (d *exportData) gedcom() string {
 			case "adopted", "foster":
 				fmt.Fprintf(&b, "2 PEDI %s\n", f.kind)
 			default: // step, guardian, milk: no PEDI value in GEDCOM 5.5.1
-				gedText(&b, 2, "NOTE", kindLabel(f.kind, false)+" parent")
+				gedText(&b, 2, "NOTE", kindLabel(f.kind, "en")+" parent")
 			}
 		}
 		for _, f := range famsOf[p.ID] {
@@ -579,7 +593,7 @@ func attachment(c *gin.Context, base, ext string) {
 
 var errExportPerson = errors.New("person not in tree")
 
-// exportTree serves GET /api/trees/:treeId/export?format=xlsx|gedcom|json&lang=en|id (default json), with
+// exportTree serves GET /api/trees/:treeId/export?format=xlsx|gedcom|json&lang=en|id|es (default json), with
 // an optional branch: &scope=descendants|ancestors|both|nearby&person=<id>[&steps=1-6].
 func exportTree(c *gin.Context) {
 	access := currentAccess(c)

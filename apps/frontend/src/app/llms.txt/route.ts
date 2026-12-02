@@ -6,20 +6,25 @@ import { STORES } from "@/lib/stores";
 const STORE_NAMES = { appStore: "App Store (iPhone, iPad)", macAppStore: "Mac App Store (Mac)", googlePlay: "Google Play (Android)", microsoftStore: "Microsoft Store (Windows)", snapStore: "Snap Store (Linux)" };
 // Stores still reviewing the app have no public page yet: named, not linked, so no one is sent to a 404.
 const apps = STORES.map((s) => (s.live ? `- [${STORE_NAMES[s.id]}](${s.url})` : `- ${STORE_NAMES[s.id]}: in review, coming soon`)).join("\n");
-// Each guide in English, with its Indonesian version alongside.
+// Each guide in English, with its Indonesian and Spanish versions alongside.
 const guideLinks = guides("en")
-  .map((g, i) => `- [${g.title}](${SITE_URL}/en/guides/${g.slug}) ([${guides("id")[i].title}](${SITE_URL}/id/guides/${g.slug})): ${g.description}`)
+  .map(
+    (g, i) =>
+      `- [${g.title}](${SITE_URL}/en/guides/${g.slug}) ([${guides("id")[i].title}](${SITE_URL}/id/guides/${g.slug}); [${guides("es")[i].title}](${SITE_URL}/es/guides/${g.slug})): ${g.description}`,
+  )
   .join("\n");
 
-// /llms.txt (llmstxt.org): a plain summary for AI assistants and answer engines, in both languages.
+// /llms.txt (llmstxt.org): a plain summary for AI assistants and answer engines, in English with Indonesian and Spanish summaries.
 export const dynamic = "force-static";
 
 export function GET() {
   const body = `# ${BRAND}
 
-> ${BRAND} is a free, private app for building a family tree together, on the web and as an app for iPhone, iPad, Android, Mac, Windows and Linux. "Sak dulur" is Javanese for "one family". Families map parents, partners and children across generations, add photos, places and stories, invite relatives as editors or viewers, and can ask questions about their family or add relatives just by chatting, in plain Indonesian or English. Available in English and Bahasa Indonesia.
+> ${BRAND} is a free, private app for building a family tree together, on the web and as an app for iPhone, iPad, Android, Mac, Windows and Linux. "Sak dulur" is Javanese for "one family". Families map parents, partners and children across generations, add photos, places and stories, invite relatives as editors or viewers, and can ask questions about their family or add relatives just by chatting, in plain Indonesian, English or Spanish. Available in English, Bahasa Indonesia and Spanish.
 
 > ${BRAND} adalah aplikasi gratis dan privat untuk menyusun silsilah keluarga bersama, di web maupun sebagai aplikasi iPhone, iPad, Android, Mac, Windows, dan Linux. "Sak dulur" dalam bahasa Jawa berarti "satu saudara". Cocok untuk keluarga inti hingga trah atau bani dengan ratusan anggota.
+
+> ${BRAND} es una app gratuita y privada para crear el árbol genealógico en familia, en la web y como app para iPhone, iPad, Android, Mac, Windows y Linux. Disponible en español, inglés e indonesio.
 
 ## Key facts
 
@@ -33,13 +38,13 @@ export function GET() {
 
 ## Apps
 
-All free; all show the same trees as the website. Download page: ${SITE_URL}/en/download (Indonesian: ${SITE_URL}/id/download).
+All free; all show the same trees as the website. Download page: ${SITE_URL}/en/download (Indonesian: ${SITE_URL}/id/download; Spanish: ${SITE_URL}/es/download).
 
 ${apps}
 
 ## Guides
 
-Practical guides on family trees, with Indonesian and Javanese specifics. Index: ${SITE_URL}/en/guides (Indonesian: ${SITE_URL}/id/guides).
+Practical guides on family trees, with Indonesian and Javanese specifics. Index: ${SITE_URL}/en/guides (Indonesian: ${SITE_URL}/id/guides; Spanish: ${SITE_URL}/es/guides).
 
 ${guideLinks}
 
@@ -47,6 +52,7 @@ ${guideLinks}
 
 - [Home (English)](${SITE_URL}/en): what ${BRAND} is, features and FAQ
 - [Beranda (Bahasa Indonesia)](${SITE_URL}/id): the same page in Indonesian
+- [Inicio (español)](${SITE_URL}/es): the same page in Spanish
 - [Create a free account](${SITE_URL}/auth/signup)
 - [Privacy Policy](${SITE_URL}/en/privacy) ([Kebijakan Privasi](${SITE_URL}/id/privacy))
 - [Terms of Service](${SITE_URL}/en/terms) ([Ketentuan Layanan](${SITE_URL}/id/terms))

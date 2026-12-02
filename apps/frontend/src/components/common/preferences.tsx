@@ -14,7 +14,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { isLocale } from "@/i18n/config";
+import { isLocale, LOCALE_LABELS, locales } from "@/i18n/config";
 import { saveLocale } from "@/lib/api/client";
 
 export function useSetLocale() {
@@ -46,8 +46,11 @@ export function LocaleRadio() {
   const { set } = useSetLocale();
   return (
     <DropdownMenuRadioGroup value={locale} onValueChange={set}>
-      <DropdownMenuRadioItem value="en">English</DropdownMenuRadioItem>
-      <DropdownMenuRadioItem value="id">Bahasa Indonesia</DropdownMenuRadioItem>
+      {locales.map((l) => (
+        <DropdownMenuRadioItem key={l} value={l} lang={l}>
+          {LOCALE_LABELS[l]}
+        </DropdownMenuRadioItem>
+      ))}
     </DropdownMenuRadioGroup>
   );
 }

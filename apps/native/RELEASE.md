@@ -37,7 +37,8 @@ SAKDULUR_SNAP_CHANNEL=edge pnpm release linux 101
 ```
 
 Release notes (Play) come from `fastlane/metadata/android/<locale>/changelogs/<build>.txt`, falling back to
-`default.txt`; write `<build>.txt` for each release before running it. Android goes to Internal testing and is rolled out to its testers at once. While the app is still a draft in Play
+`default.txt`; write `<build>.txt` for each release before running it, in every locale folder: `en-US`, `id`,
+`es-419` and `es-ES` (the two Spanish ones are identical). App Store What's New reuses them (`es-419` → `es-MX`). Android goes to Internal testing and is rolled out to its testers at once. While the app is still a draft in Play
 Console (nothing rolled out on any track yet), Play only accepts draft releases: use
 `SAKDULUR_ANDROID_STATUS=draft` and roll it out in Play Console.
 

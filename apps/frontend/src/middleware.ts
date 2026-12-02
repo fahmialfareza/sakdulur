@@ -58,7 +58,7 @@ export async function middleware(req: NextRequest) {
     return redirectTo(req, appClient ? "/app" : "/");
   }
   // The app has no landing page: its home is the user's trees.
-  if (appClient && (pathname === "/" || pathname === "/en" || pathname === "/id")) {
+  if (appClient && (pathname === "/" || isLocale(pathname.slice(1)))) {
     return redirectTo(req, "/app");
   }
   const lang = req.nextUrl.searchParams.get("lang");

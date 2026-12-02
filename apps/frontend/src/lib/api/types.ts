@@ -1,5 +1,7 @@
 // Shapes returned by the Go API (apps/backend-go). Responses are wrapped as {status, data} or {status, message}.
 
+import type { Locale } from "@/i18n/config";
+
 export type TreeRole = "owner" | "editor" | "viewer";
 export type Gender = "male" | "female" | "other" | "unknown";
 export type LifeStatus = "alive" | "deceased";
@@ -17,7 +19,7 @@ export interface User {
   googleLinked: boolean;
   appleLinked?: boolean;
   /** Interface language chosen on the account; absent until the user picks one. */
-  locale?: "en" | "id";
+  locale?: Locale;
   role: "admin" | "user";
 }
 

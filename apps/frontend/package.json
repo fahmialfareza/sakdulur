@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "check-types": "tsc --noEmit",
+    "check-messages": "node scripts/check-messages.mjs",
     "build:pages": "next build && pnpm --filter native build:web && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-pages.mjs",
     "preview:pages": "pnpm build:pages && cd ../.. && apps/frontend/node_modules/.bin/wrangler pages dev apps/frontend/.pages --compatibility-date 2026-05-01",
     "deploy:pages": "pnpm build:pages && cd ../.. && apps/frontend/node_modules/.bin/wrangler pages deploy apps/frontend/.pages --project-name sakdulur --no-bundle"

@@ -1,5 +1,8 @@
 import type { DatePrecision, DateQualifier } from "@/lib/api/types";
 
+// Date formats per app language (en-GB: "3 March 1950", not the US month-first order).
+const INTL_LOCALES: Record<string, string> = { en: "en-GB", id: "id-ID", es: "es-ES" };
+
 /** Year of an ISO date, or undefined for missing / zero dates (the API sends 0001-01-01 for "unknown"). */
 export function yearOf(iso?: string): number | undefined {
   if (!iso) return undefined;
@@ -30,7 +33,7 @@ export function formatPartialDate(
   const p = precision ?? "day";
   const opts: Intl.DateTimeFormatOptions =
     p === "year" ? { year: "numeric", timeZone: "UTC" } : p === "month" ? { year: "numeric", month: "long", timeZone: "UTC" } : { dateStyle: "long", timeZone: "UTC" };
-  const text = new Intl.DateTimeFormat(locale === "id" ? "id-ID" : "en-GB", opts).format(d);
+  const text = new Intl.DateTimeFormat(INTL_LOCALES[locale] ?? "en-GB", opts).format(d);
   return qualifier && qualifier !== "exact" ? `${qualifierLabel(qualifier)} ${text}` : text;
 }
 

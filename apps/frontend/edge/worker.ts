@@ -90,7 +90,7 @@ async function page(req: Request, env: Env, url: URL): Promise<Response> {
   const appClient = isAppClient(cookie(req, CLIENT_COOKIE));
   const hasSession = !!(cookie(req, ACCESS_COOKIE) || cookie(req, REFRESH_COOKIE));
   if (path === "/welcome" && (!appClient || hasSession)) return redirect(new URL(appClient ? "/app" : "/", url).toString());
-  if (appClient && (path === "/" || path === "/en" || path === "/id")) return redirect(new URL("/app", url).toString());
+  if (appClient && (path === "/" || isLocale(path.slice(1)))) return redirect(new URL("/app", url).toString());
 
   const lang = url.searchParams.get("lang");
   // Language URLs before /en and /id existed (/?lang=id): moved for good.

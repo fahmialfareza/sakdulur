@@ -7,6 +7,7 @@ import { isLocale, locales } from "@/i18n/config";
 import { Providers } from "@/components/providers/providers";
 import { BRAND, SITE_URL } from "@/lib/brand";
 import { OPERATOR_NAME } from "@/lib/legal-content";
+import { openGraphLocales } from "@/lib/seo";
 import "../globals.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans", display: "swap" });
@@ -16,6 +17,7 @@ const serif = Fraunces({ subsets: ["latin"], variable: "--font-serif", display: 
 // Search keywords per language (Bing still reads them; Google ignores them but they cost nothing).
 const KEYWORDS: Record<string, string[]> = {
   en: ["family tree", "family tree app", "AI family tree", "genealogy", "family history", "ancestry", "Indonesian family tree", "Sakdulur"],
+  es: ["árbol genealógico", "app de árbol genealógico", "árbol genealógico con IA", "genealogía", "historia familiar", "antepasados", "Sakdulur"],
   id: ["silsilah keluarga", "pohon keluarga", "aplikasi silsilah", "silsilah keluarga AI", "trah", "bani", "keluarga besar", "garis keturunan", "Sakdulur"],
 };
 
@@ -58,8 +60,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: t("title"),
       description: t("description"),
       url: SITE_URL,
-      locale: locale === "id" ? "id_ID" : "en_US",
-      alternateLocale: locale === "id" ? ["en_US"] : ["id_ID"],
+      ...openGraphLocales(locale),
     },
     twitter: { card: "summary_large_image", title: t("title"), description: t("description") },
     robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 } },

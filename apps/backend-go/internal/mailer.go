@@ -117,20 +117,32 @@ var mailChromes = map[string]mailChrome{
 	"id": {"id", "Tombol tidak berfungsi? Salin tautan ini ke browser Anda:",
 		"Sakdulur menyatukan kisah keluarga Anda, lintas generasi.",
 		"Ini adalah pesan otomatis; balasan tidak dipantau."},
+	"es": {"es", "¿El botón no funciona? Pega este enlace en tu navegador:",
+		"Sakdulur mantiene unida la historia de tu familia, generación tras generación.",
+		"Este es un mensaje automático; las respuestas no se revisan."},
+}
+
+// validLocale reports whether l is an interface language of the app (users.locale allows the same values).
+func validLocale(l string) bool {
+	_, ok := mailChromes[l]
+	return ok
 }
 
 // mailLang picks the email language: the recipient's saved language, else the language the sender is using
 // on the site (X-Locale from the frontend, which follows the language switcher), else Accept-Language.
 func mailLang(c *gin.Context, saved string) string {
-	if saved == "en" || saved == "id" {
+	if validLocale(saved) {
 		return saved
 	}
-	if l := c.GetHeader("X-Locale"); l == "en" || l == "id" {
+	if l := c.GetHeader("X-Locale"); validLocale(l) {
 		return l
 	}
 	al := strings.ToLower(strings.TrimSpace(c.GetHeader("Accept-Language")))
 	if strings.HasPrefix(al, "id") || strings.HasPrefix(al, "in") {
 		return "id"
+	}
+	if strings.HasPrefix(al, "es") {
+		return "es"
 	}
 	return "en"
 }
@@ -259,7 +271,8 @@ func sendVerificationEmail(to, lang, token string) {
 		Action:    "Verify email",
 		Outro:     "The link expires in 24 hours. If you did not create an account, you can safely ignore this email.",
 	}
-	if lang == "id" {
+	switch lang {
+	case "id":
 		m = linkMail{
 			Subject:   "Verifikasi email Anda untuk Sakdulur",
 			Preheader: "Satu klik lagi untuk menyelesaikan pendaftaran akun Sakdulur Anda.",
@@ -268,6 +281,16 @@ func sendVerificationEmail(to, lang, token string) {
 			Intro:     "Konfirmasi alamat ini untuk menyelesaikan pendaftaran akun Sakdulur Anda dan mulai menyusun silsilah keluarga.",
 			Action:    "Verifikasi email",
 			Outro:     "Tautan ini berlaku selama 24 jam. Jika Anda tidak membuat akun, abaikan saja email ini.",
+		}
+	case "es":
+		m = linkMail{
+			Subject:   "Verifica tu correo para Sakdulur",
+			Preheader: "Un clic para terminar de configurar tu cuenta de Sakdulur.",
+			Eyebrow:   "Te damos la bienvenida a Sakdulur",
+			Heading:   "Confirma tu correo",
+			Intro:     "Confirma esta dirección para terminar de configurar tu cuenta de Sakdulur y empezar a crear tu árbol genealógico.",
+			Action:    "Verificar correo",
+			Outro:     "El enlace vence en 24 horas. Si no creaste una cuenta, puedes ignorar este correo.",
 		}
 	}
 	m.Link = appLink("/auth/verify-email", map[string]string{"token": token})
@@ -284,7 +307,8 @@ func sendPasswordResetEmail(to, lang, token string) {
 		Action:    "Reset password",
 		Outro:     "The link expires in 1 hour. If this wasn't you, ignore this email; your password stays the same.",
 	}
-	if lang == "id" {
+	switch lang {
+	case "id":
 		m = linkMail{
 			Subject:   "Atur ulang kata sandi Sakdulur Anda",
 			Preheader: "Gunakan tautan ini dalam satu jam untuk membuat kata sandi baru.",
@@ -293,6 +317,16 @@ func sendPasswordResetEmail(to, lang, token string) {
 			Intro:     "Seseorang meminta pengaturan ulang kata sandi akun Sakdulur Anda. Jika itu Anda, buat kata sandi baru di bawah ini.",
 			Action:    "Atur ulang kata sandi",
 			Outro:     "Tautan ini berlaku selama 1 jam. Jika bukan Anda yang meminta, abaikan email ini; kata sandi Anda tidak berubah.",
+		}
+	case "es":
+		m = linkMail{
+			Subject:   "Restablece tu contraseña de Sakdulur",
+			Preheader: "Usa este enlace en la próxima hora para elegir una nueva contraseña.",
+			Eyebrow:   "Restablecer contraseña",
+			Heading:   "Elige una nueva contraseña",
+			Intro:     "Alguien pidió restablecer la contraseña de tu cuenta de Sakdulur. Si fuiste tú, elige una nueva abajo.",
+			Action:    "Restablecer contraseña",
+			Outro:     "El enlace vence en 1 hora. Si no fuiste tú, ignora este correo; tu contraseña no cambia.",
 		}
 	}
 	m.Link = appLink("/auth/reset-password", map[string]string{"token": token})
@@ -310,7 +344,8 @@ func sendInviteEmail(to, lang, inviter, treeName, token string) {
 		Action:    "Accept invitation",
 		Outro:     "Sign in or create an account with this email address to accept. The invitation expires in 7 days.",
 	}
-	if lang == "id" {
+	switch lang {
+	case "id":
 		m = linkMail{
 			Subject:   fmt.Sprintf("%s mengundang Anda bergabung ke “%s” di Sakdulur", inviter, treeName),
 			Preheader: fmt.Sprintf("Bergabunglah dengan %s di Sakdulur dan susun silsilah keluarga bersama.", inviter),
@@ -320,6 +355,17 @@ func sendInviteEmail(to, lang, inviter, treeName, token string) {
 			Card:      &mailCard{Title: treeName, Detail: "Diundang oleh " + inviter},
 			Action:    "Terima undangan",
 			Outro:     "Masuk atau buat akun dengan alamat email ini untuk menerima undangan. Undangan berlaku selama 7 hari.",
+		}
+	case "es":
+		m = linkMail{
+			Subject:   fmt.Sprintf("%s te invitó al árbol genealógico “%s” en Sakdulur", inviter, treeName),
+			Preheader: fmt.Sprintf("Únete a %s en Sakdulur y hagan crecer juntos su árbol genealógico.", inviter),
+			Eyebrow:   "Tienes una invitación",
+			Heading:   "Únete a tu árbol genealógico",
+			Intro:     fmt.Sprintf("%s te invitó a ver y ayudar a construir este árbol genealógico en Sakdulur.", inviter),
+			Card:      &mailCard{Title: treeName, Detail: "Invitación de " + inviter},
+			Action:    "Aceptar invitación",
+			Outro:     "Inicia sesión o crea una cuenta con esta dirección de correo para aceptar. La invitación vence en 7 días.",
 		}
 	}
 	m.Link = appLink("/invite", map[string]string{"token": token})

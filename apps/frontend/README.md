@@ -20,7 +20,7 @@ pnpm --filter frontend preview:pages   # the production build locally (http://lo
 Deploys run from `.github/workflows/deploy-frontend.yml` on pushes to `main`. `next dev` runs the whole site with
 Next.js (`src/middleware.ts`, `src/app/api/*`, the `(app)` pages); production runs the same screens without it:
 
-- `next build` prerenders the public pages per language (`/en`, `/id/privacy`, guides), `robots.txt`, `sitemap.xml`,
+- `next build` prerenders the public pages per language (`/en`, `/id/privacy`, `/es/guides`, ...), `robots.txt`, `sitemap.xml`,
   `llms.txt`, icons and the OG image: static files, the same HTML for search engines and AI crawlers.
 - `/app`, `/auth/*`, `/admin`, `/invite`: `apps/native`'s website build (`vite build --mode web`), which talks to
   `/api/proxy` like the Next.js pages.
@@ -57,7 +57,7 @@ this; the route handlers below serve `next dev`):
 - `src/components/tree-canvas` — React Flow canvas; `layout.ts` turns the API graph into an ELK layered layout
   (couples feed a small union node, children hang below it).
 - `src/components/person` — drawer, form (partial dates), quick-add, relatives and sharing panels.
-- `messages/en.json`, `messages/id.json` — every UI string; keep both files in sync.
+- `messages/en.json`, `messages/id.json`, `messages/es.json` — every UI string; keep all files in sync (`pnpm check-messages`). Spanish legal pages show the English text with a note (`src/lib/legal-content.ts`).
 - Design tokens live in `src/app/globals.css` (oklch variables for light and dark).
 
 ## Environment

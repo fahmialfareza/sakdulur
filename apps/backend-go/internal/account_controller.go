@@ -18,7 +18,7 @@ func getMe(c *gin.Context) {
 	responseSuccess(c, gin.H{"user": user, "trees": trees}, 200)
 }
 
-// updateMe changes the profile: {name?, locale?} (locale "en" or "id").
+// updateMe changes the profile: {name?, locale?} (locale "en", "id" or "es").
 func updateMe(c *gin.Context) {
 	var body struct {
 		Name   *string `json:"name"`
@@ -38,8 +38,8 @@ func updateMe(c *gin.Context) {
 		updates["name"] = name
 	}
 	if body.Locale != nil {
-		if *body.Locale != "en" && *body.Locale != "id" {
-			responseError(c, `Locale must be "en" or "id"`, 400)
+		if !validLocale(*body.Locale) {
+			responseError(c, `Locale must be "en", "id" or "es"`, 400)
 			return
 		}
 		updates["locale"] = *body.Locale

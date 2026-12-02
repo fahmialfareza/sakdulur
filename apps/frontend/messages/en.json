@@ -2,7 +2,7 @@
   "meta": {
     "brand": "Sakdulur",
     "title": "Sakdulur — build your family tree together",
-    "description": "Sakdulur is a free, private family tree app. Map parents, partners and children across generations, add photos and stories, ask questions or add relatives just by chatting, and invite family to build it with you — in English or Bahasa Indonesia."
+    "description": "Sakdulur is a free, private family tree app. Map parents, partners and children across generations, add photos and stories, ask questions or add relatives just by chatting, and invite family to build it with you — in English, Bahasa Indonesia or Spanish."
   },
   "common": {
     "add": "Add",
@@ -499,7 +499,7 @@
     "f3Title": "Private by default",
     "f3Body": "Every tree is private. Only members can see it, and you can export or delete your data anytime.",
     "f4Title": "On your phone and computer",
-    "f4Body": "Use it in the browser or install the app for iPhone, iPad, Android, Mac, Windows or Linux — in English or Bahasa Indonesia, light or dark.",
+    "f4Body": "Use it in the browser or install the app for iPhone, iPad, Android, Mac, Windows or Linux — in English, Bahasa Indonesia or Spanish, light or dark.",
     "f5Title": "Ask and update by chatting",
     "f5Body": "“Who is Ayu's father?” or “Add Rani as Ayu's daughter, born 1994.” Ask in plain words or describe a change; nothing is saved until you press Apply. Owners choose whether to turn it on.",
     "f6Title": "One family, many trees",
@@ -525,7 +525,7 @@
     "faq6q": "Can I use it for a trah or bani reunion?",
     "faq6a": "Yes. Large family groups can share one tree, give each branch's family edit access to their own part, and print or export the whole tree for the reunion.",
     "faq7q": "How does the AI assistant work?",
-    "faq7a": "When a tree's owner turns it on, members can ask questions in Indonesian or English, and editors can ask it to add or update people, relationships and families. Every change is shown first and only saved when you press Apply; it never deletes anything. To answer, the names, dates, places, addresses and notes of the people involved are sent to an AI provider (Google Gemini or Groq). Phone numbers and photos are never sent, and conversations are not stored.",
+    "faq7a": "When a tree's owner turns it on, members can ask questions in Indonesian, English or Spanish, and editors can ask it to add or update people, relationships and families. Every change is shown first and only saved when you press Apply; it never deletes anything. To answer, the names, dates, places, addresses and notes of the people involved are sent to an AI provider (Google Gemini or Groq). Phone numbers and photos are never sent, and conversations are not stored.",
     "ctaTitle": "Start your family tree today",
     "ctaBody": "It takes a minute to begin — and it becomes something your family keeps.",
     "previewLabel": "Example of a family tree on Sakdulur",
@@ -638,7 +638,7 @@
   "assistant": {
     "nav": "Ask",
     "title": "Ask about the family",
-    "description": "Ask about your family, or tell it what to add or change, in Indonesian or English. Answers come only from this tree, and changes wait for your Apply.",
+    "description": "Ask about your family, or tell it what to add or change, in Indonesian, English or Spanish. Answers come only from this tree, and changes wait for your Apply.",
     "placeholder": "Ask, or say what to add — e.g. “Add Rani as Ayu's daughter, born 1994”",
     "send": "Send",
     "newChat": "New chat",

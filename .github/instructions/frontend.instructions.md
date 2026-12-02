@@ -24,7 +24,7 @@ Guidance for working in the Next.js frontend app.
   - `src/components/ui/` shadcn/ui primitives (generate new ones with the shadcn CLI); feature components under
     `src/components/<feature>/`.
   - `src/lib/api/` types, fetch client and TanStack Query hooks; `src/lib/server/` server-only helpers.
-  - `messages/en.json` and `messages/id.json` hold every UI string; add new keys to both.
+  - `messages/en.json`, `messages/id.json` and `messages/es.json` hold every UI string; add new keys to all three (`pnpm --filter frontend check-messages`).
   - Design tokens are CSS variables in `src/app/globals.css`; use semantic Tailwind classes (`bg-card`,
     `text-muted-foreground`, `bg-primary`), not raw colors.
 - Data fetching: use the hooks in `src/lib/api/hooks.ts`; invalidate with the per-tree keys after mutations.
