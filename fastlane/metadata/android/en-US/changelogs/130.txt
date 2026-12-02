@@ -1,0 +1,4 @@
+• Sakdulur now speaks Spanish: the app follows your phone's language, or pick Español in the language menu
+• The assistant's error messages now appear in your language
+• Fixes for older Android phones
+• Tree search is more reliable

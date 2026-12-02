@@ -658,6 +658,10 @@
       "Agrega a Rani como hija de Ayu, nacida en 1994"
     ],
     "failed": "No se pudo obtener una respuesta. Inténtalo de nuevo.",
+    "busy": "El asistente está ocupado en este momento. Vuelve a intentarlo en un minuto.",
+    "off": "El asistente está desactivado en este árbol. Un propietario puede activarlo en Ajustes.",
+    "tooLarge": "Este árbol es demasiado grande para el asistente.",
+    "limit": "Ya hiciste muchas preguntas hoy. Vuelve a intentarlo más tarde.",
     "interrupted": "La respuesta se interrumpió. Inténtalo de nuevo.",
     "retry": "Reintentar",
     "offTitle": "El asistente está desactivado en este árbol",

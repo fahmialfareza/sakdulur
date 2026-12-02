@@ -12,33 +12,37 @@ const ROOT = path.resolve(__dirname, "../../../..");
 const FL = path.join(ROOT, "fastlane");
 const IN = process.env.IN || "/tmp/sakdulur-shots";
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const LOCALE = { id: "id", en: "en-US" };
+// Store locale folders per app language. Spanish goes to Latin America and Spain alike: the App Store's es-MX and
+// es-ES, Play's es-419 and es-ES, and the Microsoft Store's es-ES.
+const LOCALE = { id: ["id"], en: ["en-US"], es: ["es-MX", "es-ES"] };
+const PLAY_LOCALE = { id: ["id"], en: ["en-US"], es: ["es-419", "es-ES"] };
+const WINDOWS_LOCALE = { id: ["id"], en: ["en-US"], es: ["es-ES"] };
 
 const SLIDES = [
-  { shot: "tree", id: ["Silsilah keluarga,", "disusun bersama"], en: ["Your family tree,", "built together"],
-    sub: { id: "Pasangan, anak, dan leluhur dalam satu pohon", en: "Partners, children and ancestors in one tree" } },
-  { shot: "person", id: ["Setiap kerabat,", "lengkap kisahnya"], en: ["Every relative,", "with their story"],
-    sub: { id: "Tanggal, tempat, foto, dan catatan", en: "Dates, places, photos and notes" } },
-  { shot: "ask", id: ["Tanya soal keluarga", "lewat obrolan"], en: ["Ask about your family", "just by chatting"],
-    sub: { id: "Atau minta tambahkan kerabat; tersimpan setelah Anda setujui", en: "Or ask it to add relatives; saved only when you approve" } },
-  { shot: "people", id: ["Semua kerabat", "di satu tempat"], en: ["All your relatives", "in one place"],
-    sub: { id: "Privat: hanya keluarga yang Anda undang", en: "Private: only the family you invite" } },
-  { shot: "export", id: ["Simpan dan bagikan", "pohon keluarga"], en: ["Save and share", "your family tree"],
-    sub: { id: "Gambar, Excel, atau GEDCOM", en: "As a picture, Excel or GEDCOM" } },
+  { shot: "tree", id: ["Silsilah keluarga,", "disusun bersama"], en: ["Your family tree,", "built together"], es: ["Tu árbol genealógico,", "hecho en familia"],
+    sub: { id: "Pasangan, anak, dan leluhur dalam satu pohon", en: "Partners, children and ancestors in one tree", es: "Parejas, hijos y antepasados en un solo árbol" } },
+  { shot: "person", id: ["Setiap kerabat,", "lengkap kisahnya"], en: ["Every relative,", "with their story"], es: ["Cada pariente,", "con su historia"],
+    sub: { id: "Tanggal, tempat, foto, dan catatan", en: "Dates, places, photos and notes", es: "Fechas, lugares, fotos y notas" } },
+  { shot: "ask", id: ["Tanya soal keluarga", "lewat obrolan"], en: ["Ask about your family", "just by chatting"], es: ["Pregunta sobre tu familia", "con solo chatear"],
+    sub: { id: "Atau minta tambahkan kerabat; tersimpan setelah Anda setujui", en: "Or ask it to add relatives; saved only when you approve", es: "O pide que agregue parientes; se guarda solo si lo apruebas" } },
+  { shot: "people", id: ["Semua kerabat", "di satu tempat"], en: ["All your relatives", "in one place"], es: ["Todos tus parientes", "en un solo lugar"],
+    sub: { id: "Privat: hanya keluarga yang Anda undang", en: "Private: only the family you invite", es: "Privado: solo la familia que invitas" } },
+  { shot: "export", id: ["Simpan dan bagikan", "pohon keluarga"], en: ["Save and share", "your family tree"], es: ["Guarda y comparte", "tu árbol genealógico"],
+    sub: { id: "Gambar, Excel, atau GEDCOM", en: "As a picture, Excel or GEDCOM", es: "Como imagen, Excel o GEDCOM" } },
 ];
 
 // width × height of the store image, and the source device from capture.cjs
 const TARGETS = [
-  { store: "ios", device: "iphone", w: 1320, h: 2868, dir: (l) => path.join(FL, "screenshots/ios", LOCALE[l]), file: (i, s) => `iphone-0${i + 1}-${s}.png` },
-  { store: "ios", device: "ipad", w: 2064, h: 2752, dir: (l) => path.join(FL, "screenshots/ios", LOCALE[l]), file: (i, s) => `ipad-0${i + 1}-${s}.png` },
-  { store: "mac", device: "mac", w: 2880, h: 1800, dir: (l) => path.join(FL, "screenshots/mac", LOCALE[l]), file: (i, s) => `mac-0${i + 1}-${s}.png` },
+  { store: "ios", device: "iphone", w: 1320, h: 2868, dirs: (l) => LOCALE[l].map((x) => path.join(FL, "screenshots/ios", x)), file: (i, s) => `iphone-0${i + 1}-${s}.png` },
+  { store: "ios", device: "ipad", w: 2064, h: 2752, dirs: (l) => LOCALE[l].map((x) => path.join(FL, "screenshots/ios", x)), file: (i, s) => `ipad-0${i + 1}-${s}.png` },
+  { store: "mac", device: "mac", w: 2880, h: 1800, dirs: (l) => LOCALE[l].map((x) => path.join(FL, "screenshots/mac", x)), file: (i, s) => `mac-0${i + 1}-${s}.png` },
   // Microsoft Store: the desktop screens in a Windows window (it rejects screenshots showing another platform).
-  { store: "windows", device: "windows", w: 2560, h: 1600, dir: (l) => path.join(FL, "screenshots/windows", LOCALE[l]), file: (i, s) => `windows-0${i + 1}-${s}.png` },
+  { store: "windows", device: "windows", w: 2560, h: 1600, dirs: (l) => WINDOWS_LOCALE[l].map((x) => path.join(FL, "screenshots/windows", x)), file: (i, s) => `windows-0${i + 1}-${s}.png` },
   // Snap Store: a GNOME window, English only (the Snap listing has one language), under its 2 MB image limit.
-  { store: "snap", device: "linux", w: 1920, h: 1200, langs: ["en"], dir: () => path.join(FL, "screenshots/snap"), file: (i, s) => `snap-0${i + 1}-${s}.png` },
-  { store: "play", device: "android", w: 1080, h: 2160, dir: (l) => path.join(FL, "metadata/android", LOCALE[l], "images/phoneScreenshots"), file: (i, s) => `0${i + 1}-${s}.png` },
-  { store: "play", device: "ipad", w: 2064, h: 2752, dir: (l) => path.join(FL, "metadata/android", LOCALE[l], "images/tenInchScreenshots"), file: (i, s) => `0${i + 1}-${s}.png` },
-  { store: "play", device: "ipad", w: 2064, h: 2752, dir: (l) => path.join(FL, "metadata/android", LOCALE[l], "images/sevenInchScreenshots"), file: (i, s) => `0${i + 1}-${s}.png` },
+  { store: "snap", device: "linux", w: 1920, h: 1200, langs: ["en"], dirs: () => [path.join(FL, "screenshots/snap")], file: (i, s) => `snap-0${i + 1}-${s}.png` },
+  { store: "play", device: "android", w: 1080, h: 2160, dirs: (l) => PLAY_LOCALE[l].map((x) => path.join(FL, "metadata/android", x, "images/phoneScreenshots")), file: (i, s) => `0${i + 1}-${s}.png` },
+  { store: "play", device: "ipad", w: 2064, h: 2752, dirs: (l) => PLAY_LOCALE[l].map((x) => path.join(FL, "metadata/android", x, "images/tenInchScreenshots")), file: (i, s) => `0${i + 1}-${s}.png` },
+  { store: "play", device: "ipad", w: 2064, h: 2752, dirs: (l) => PLAY_LOCALE[l].map((x) => path.join(FL, "metadata/android", x, "images/sevenInchScreenshots")), file: (i, s) => `0${i + 1}-${s}.png` },
 ];
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&family=Plus+Jakarta+Sans:wght@500&display=block" rel="stylesheet">`;
@@ -94,7 +98,7 @@ function slideHtml(t, slide, lang, img) {
 const ICON = fs.readFileSync(path.join(ROOT, "apps/native/app-icon.png")).toString("base64");
 
 function featureHtml(lang) {
-  const tag = lang === "id" ? "Susun silsilah keluarga, bersama-sama" : "Build your family tree, together";
+  const tag = { id: "Susun silsilah keluarga, bersama-sama", en: "Build your family tree, together", es: "Crea tu árbol genealógico en familia" }[lang];
   return `<!doctype html><html><head>${FONTS}<style>${BASE_CSS}
     body{background:linear-gradient(120deg,#3f7a52 0%,#2f5f40 100%);display:flex;align-items:center;gap:56px;padding:0 84px;color:#fbf7ee}
     img{width:220px;height:220px;border-radius:48px;box-shadow:0 18px 48px rgba(0,0,0,.25)}
@@ -119,8 +123,10 @@ function featureHtml(lang) {
         const raw = path.join(IN, `${lang}-${t.device}-${slide.shot}.png`);
         if (!fs.existsSync(raw)) continue;
         const img = `data:image/png;base64,${fs.readFileSync(raw).toString("base64")}`;
-        await render(slideHtml(t, slide, lang, img), t.w, t.h, path.join(t.dir(lang), t.file(i, slide.shot)));
-        made++;
+        for (const dir of t.dirs(lang)) {
+          await render(slideHtml(t, slide, lang, img), t.w, t.h, path.join(dir, t.file(i, slide.shot)));
+          made++;
+        }
       }
     }
     if (lang === "en" && (!process.env.ONLY || process.env.ONLY === "snap")) {
@@ -130,10 +136,12 @@ function featureHtml(lang) {
       fs.copyFileSync(path.join(ROOT, "apps/native/src-tauri/icons/icon.png"), path.join(snap, "icon.png"));
     }
     if (process.env.ONLY && process.env.ONLY !== "play") continue;
-    const images = path.join(FL, "metadata/android", LOCALE[lang], "images");
-    await render(featureHtml(lang), 1024, 500, path.join(images, "featureGraphic.png"));
-    // Play's icon: 512×512.
-    execFileSync("sips", ["-z", "512", "512", path.join(ROOT, "apps/native/app-icon.png"), "--out", path.join(images, "icon.png")], { stdio: "ignore" });
+    for (const loc of PLAY_LOCALE[lang]) {
+      const images = path.join(FL, "metadata/android", loc, "images");
+      await render(featureHtml(lang), 1024, 500, path.join(images, "featureGraphic.png"));
+      // Play's icon: 512×512.
+      execFileSync("sips", ["-z", "512", "512", path.join(ROOT, "apps/native/app-icon.png"), "--out", path.join(images, "icon.png")], { stdio: "ignore" });
+    }
   }
   await browser.close();
   console.log(`Composed ${made} store images, plus the Play icon and feature graphics.`);

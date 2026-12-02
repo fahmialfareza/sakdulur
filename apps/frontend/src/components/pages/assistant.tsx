@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { EmptyState } from "@/components/common/page";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { errorMessage } from "@/lib/api/client";
+import { ApiError, errorMessage } from "@/lib/api/client";
 import { useAskAssistant, useInvalidateTree, useTree } from "@/lib/api/hooks";
 import { applyAssistantAction } from "@/lib/assistant-actions";
 import { type Message, getMessages, setApplying, setMessages, setPending, useConversation } from "@/lib/assistant-conversation";
@@ -89,7 +89,10 @@ function Conversation({ treeId }: { treeId: string }) {
       const actions: ActionState[] = (res.actions ?? []).map((a) => ({ ...a, state: "pending" }));
       setMessages(treeId, [...next, { role: "assistant", content: res.answer, people: res.people, model: res.model, actions }]);
     } catch (err) {
-      setMessages(treeId, [...next, { role: "assistant", content: errorMessage(err, t("failed")), error: true }]);
+      // The API's messages are English; say the known ones in the reader's language.
+      const status = err instanceof ApiError ? err.status : 0;
+      const known = { 503: t("busy"), 403: t("off"), 413: t("tooLarge"), 429: t("limit") }[status];
+      setMessages(treeId, [...next, { role: "assistant", content: known ?? errorMessage(err, t("failed")), error: true }]);
     } finally {
       setPending(treeId, false);
     }

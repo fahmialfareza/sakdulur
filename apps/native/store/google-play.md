@@ -2,7 +2,7 @@
 
 `fastlane play` (see `fastlane/Fastfile`) uploads the store listing in Indonesian, English and Spanish (es-419,
 es-ES): name, short and full description, icon, feature graphic, phone and tablet screenshots, and the contact email
-and website. The Spanish folders have text only for now (no `images/`), so Play shows the default-language graphics.
+and website.
 
 Google's API doesn't cover **App content** or the **category**, so those are set once in Play Console with the
 answers below. They follow the privacy policy (`apps/frontend/src/lib/legal-content.ts`); update both together.

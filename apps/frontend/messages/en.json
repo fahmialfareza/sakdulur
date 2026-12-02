@@ -658,6 +658,10 @@
       "Add Rani as Ayu's daughter, born 1994"
     ],
     "failed": "Couldn't get an answer. Please try again.",
+    "busy": "The assistant is busy right now. Please try again in a minute.",
+    "off": "The assistant is turned off for this tree. An owner can turn it on in Settings.",
+    "tooLarge": "This tree is too large for the assistant.",
+    "limit": "You've asked a lot today. Please try again later.",
     "interrupted": "The answer was interrupted. Please try again.",
     "retry": "Try again",
     "offTitle": "The assistant is off for this tree",

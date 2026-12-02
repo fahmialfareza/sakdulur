@@ -8,7 +8,7 @@ const fs = require("node:fs");
 const SITE = "https://sakdulur.com";
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const out = process.env.OUT || "/tmp/sakdulur-shots";
-const langs = (process.env.LANGS || "id,en").split(",");
+const langs = (process.env.LANGS || "id,en,es").split(",");
 const devices = (process.env.DEVICES || "iphone,ipad,mac,android").split(",");
 const shots = (process.env.SHOTS || "tree,person,ask,people,export").split(",");
 const account = fs.readFileSync(process.env.ACCOUNT, "utf8");
@@ -35,8 +35,10 @@ const DEVICES = {
   linux: { client: null, viewport: { width: 1280, height: 760 }, scale: 2, mobile: false, ua: linuxUA },
   android: { client: "android", viewport: { width: 400, height: 757 }, scale: 3, mobile: true, ua: androidUA },
 };
-const THINKING = { id: "Mencari di pohon", en: "Looking through the tree" };
-const QUESTION = { id: "Siapa saja cucu Mbah Wiryo?", en: "Who are Mbah Wiryo's grandchildren?" };
+const THINKING = { id: "Mencari di pohon", en: "Looking through the tree", es: "Revisando el árbol" };
+const QUESTION = { id: "Siapa saja cucu Mbah Wiryo?", en: "Who are Mbah Wiryo's grandchildren?", es: "¿Quiénes son los nietos de Mbah Wiryo?" };
+const BROWSER_LOCALE = { id: "id-ID", en: "en-US", es: "es-MX" };
+const EXPORT = { id: "Ekspor", en: "Export", es: "Exportar" };
 
 // The demo tree's ids, read through the site's own API proxy with the signed-in session.
 async function demoData(page) {
@@ -67,7 +69,7 @@ async function demoData(page) {
       const d = DEVICES[name];
       const ctx = await browser.newContext({
         viewport: d.viewport, deviceScaleFactor: d.scale, isMobile: d.mobile, hasTouch: d.mobile,
-        ...(d.ua ? { userAgent: d.ua } : {}), colorScheme: "light", locale: lang === "id" ? "id-ID" : "en-US",
+        ...(d.ua ? { userAgent: d.ua } : {}), colorScheme: "light", locale: BROWSER_LOCALE[lang],
       });
       const cookies = [{ name: "NEXT_LOCALE", value: lang, url: SITE }];
       if (d.client) cookies.push({ name: "ft_client", value: d.client, url: SITE });
@@ -113,7 +115,7 @@ async function demoData(page) {
         } else if (shot === "export") {
           await page.goto(`${tree}?focus=${demo.sri}`);
           await page.waitForSelector(".react-flow__node", { timeout: 20000 });
-          await page.getByRole("button", { name: lang === "id" ? "Ekspor" : "Export", exact: true }).click();
+          await page.getByRole("button", { name: EXPORT[lang], exact: true }).click();
           await page.waitForSelector('[role="dialog"]', { timeout: 20000 });
           await snap(shot);
         }
