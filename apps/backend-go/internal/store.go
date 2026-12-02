@@ -27,8 +27,14 @@ func preloadOwners(db *gorm.DB) *gorm.DB {
 // which shifts whenever a row is rewritten.
 func byCreation(db *gorm.DB) *gorm.DB { return db.Order("created_at, id") }
 
-// unscoped lets populated person details include soft-deleted people, matching the old $lookup behavior.
-func unscoped(db *gorm.DB) *gorm.DB { return db.Unscoped() }
+// livePeople selects the ids of people that are not deleted. Deleted people stay hidden from every
+// member-facing read, as in the graph (graph.go), so links to them are left out too.
+func livePeople() *gorm.DB { return DB.Model(&personRow{}).Select("id") }
+
+// liveRelationships orders a person's relationships and drops those to a deleted person.
+func liveRelationships(db *gorm.DB) *gorm.DB {
+	return byCreation(db.Where("to_id IN (?)", livePeople()))
+}
 
 func inTree(treeID string) func(*gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB { return db.Where("tree_id = ?", treeID) }
@@ -46,8 +52,8 @@ func repoGetAllPeople(ctx context.Context, treeID string, ownedBy []string) ([]*
 	defer cancel()
 
 	q := preloadOwners(DB.WithContext(ctx)).
-		Preload("Relationships", byCreation).
-		Preload("Relationships.To", unscoped).
+		Preload("Relationships", liveRelationships).
+		Preload("Relationships.To").
 		Scopes(inTree(treeID))
 	if len(ownedBy) > 0 {
 		q = q.Where("id IN (?)", DB.Model(&personOwner{}).Select("person_id").Where("user_id IN ?", ownedBy))
@@ -149,11 +155,19 @@ func deletePersonRepo(ctx context.Context, treeID, id string) (*Person, error) {
 	if err := preloadOwners(DB.WithContext(ctx)).Scopes(inTree(treeID)).Where("id = ?", id).First(&row).Error; err != nil {
 		return nil, err
 	}
-	if err := DB.WithContext(ctx).Scopes(inTree(treeID)).Delete(&personRow{}, "id = ?", id).Error; err != nil {
-		return nil, err
-	}
-	// "This is me" links to a deleted person are dropped (people are soft-deleted, so no foreign key does it).
-	if err := DB.WithContext(ctx).Model(&treeMemberRow{}).Where("tree_id = ? AND person_id = ?", treeID, id).Update("person_id", nil).Error; err != nil {
+	err := DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Scopes(inTree(treeID)).Delete(&personRow{}, "id = ?", id).Error; err != nil {
+			return err
+		}
+		// The person's relationships go with them (both rows of each pair point at them), so no member
+		// keeps reading the deleted person's details through a relative.
+		if err := tx.Scopes(inTree(treeID)).Where("from_id = ? OR to_id = ?", id, id).Delete(&relationshipRow{}).Error; err != nil {
+			return err
+		}
+		// "This is me" links to a deleted person are dropped (people are soft-deleted, so no foreign key does it).
+		return tx.Model(&treeMemberRow{}).Where("tree_id = ? AND person_id = ?", treeID, id).Update("person_id", nil).Error
+	})
+	if err != nil {
 		return nil, err
 	}
 	bumpTreeCache(ctx, treeID)
@@ -171,7 +185,7 @@ func getAllFamiliesRepo(ctx context.Context, treeID string, ownedBy []string) ([
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	q := DB.WithContext(ctx).Preload("OwnerLinks").Preload("Person", unscoped).Scopes(inTree(treeID))
+	q := DB.WithContext(ctx).Preload("OwnerLinks").Preload("Person").Scopes(inTree(treeID))
 	if len(ownedBy) > 0 {
 		q = q.Where("id IN (?)", DB.Model(&familyOwner{}).Select("family_id").Where("user_id IN ?", ownedBy))
 	}
@@ -200,7 +214,7 @@ func getFamilyByIdRepo(ctx context.Context, treeID, id string) (*Family, error) 
 	defer cancel()
 
 	var row familyRow
-	if err := DB.WithContext(ctx).Preload("OwnerLinks").Preload("Person", unscoped).
+	if err := DB.WithContext(ctx).Preload("OwnerLinks").Preload("Person").
 		Scopes(inTree(treeID)).Where("id = ?", id).First(&row).Error; err != nil {
 		return nil, err
 	}
@@ -294,10 +308,11 @@ func getRelationshipsByPersonIdRepo(ctx context.Context, treeID, personId string
 
 	var rows []relationshipRow
 	if err := DB.WithContext(ctx).
-		Preload("From", unscoped).
-		Preload("To", unscoped).
+		Preload("From").
+		Preload("To").
 		Scopes(inTree(treeID)).
 		Where("from_id = ? OR to_id = ?", personId, personId).
+		Where("from_id IN (?) AND to_id IN (?)", livePeople(), livePeople()).
 		Scopes(byCreation).
 		Find(&rows).Error; err != nil {
 		return nil, err
@@ -552,8 +567,8 @@ func repoGetPeoplePage(ctx context.Context, treeID string, ownedBy []string, lim
 	defer cancel()
 
 	q := preloadOwners(DB.WithContext(ctx)).
-		Preload("Relationships", byCreation).
-		Preload("Relationships.To", unscoped).
+		Preload("Relationships", liveRelationships).
+		Preload("Relationships.To").
 		Scopes(inTree(treeID))
 	if len(ownedBy) > 0 {
 		q = q.Where("id IN (?)", DB.Model(&personOwner{}).Select("person_id").Where("user_id IN ?", ownedBy))
