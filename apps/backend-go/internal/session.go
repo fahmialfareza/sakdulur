@@ -262,20 +262,23 @@ func loadLiveUser(db *gorm.DB, userID string) (*User, error) {
 	return u.toModel(), nil
 }
 
-// sessionUser returns the user of a live session in one query; used on every authenticated request.
+// sessionUser returns the user of a live session in one query; used on every authenticated request. It waits
+// for Postgres while it restarts (db_retry.go), so a restart does not look like an expired session.
 func sessionUser(ctx context.Context, sessionID, userID string) (*User, error) {
 	defer newrelic.FromContext(ctx).StartSegment("store/sessionUser").End()
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	var row userRow
-	err := DB.WithContext(ctx).
-		Joins("JOIN sessions ON sessions.user_id = users.id AND sessions.id = ? AND sessions.revoked_at IS NULL AND sessions.expires_at > now()", sessionID).
-		Where("users.id = ?", userID).
-		First(&row).Error
-	if err != nil {
-		return nil, err
-	}
-	return row.toModel(), nil
+	return withDBRetry(ctx, func(ctx context.Context) (*User, error) {
+		ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+		defer cancel()
+		var row userRow
+		err := DB.WithContext(ctx).
+			Joins("JOIN sessions ON sessions.user_id = users.id AND sessions.id = ? AND sessions.revoked_at IS NULL AND sessions.expires_at > now()", sessionID).
+			Where("users.id = ?", userID).
+			First(&row).Error
+		if err != nil {
+			return nil, err
+		}
+		return row.toModel(), nil
+	})
 }
 
 func revokeSession(ctx context.Context, userID, sessionID string) error {
