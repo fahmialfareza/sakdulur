@@ -1,0 +1,3 @@
+• Nueva pestaña «Parentescos» en cada ficha: cómo se relaciona cada persona del árbol con ella (abuelos, primos, suegros y más)
+• «Soy yo»: indica quién eres y cada ficha mostrará cómo se relaciona esa persona contigo
+• Ahora también en español: la app sigue el idioma de tu dispositivo

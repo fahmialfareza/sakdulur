@@ -1,0 +1,3 @@
+• New Kinship tab on every card: how everyone in the tree is related to that person (grandparents, cousins, in-laws and more)
+• "This is me": mark yourself, and every card shows how that person is related to you
+• Now also in Spanish: the app follows your device's language
