@@ -92,9 +92,10 @@ PRIVATE BY DEFAULT
 
 In English, Bahasa Indonesia or Spanish, light or dark. Free. Needs an internet connection.
 
-**What's new in this version:**
-First release on Windows: relationship kinds (birth, adoptive, step, foster, guardian, milk), partner status
-with marriage and divorce dates, siblings grouped as full, half, step and foster, and a clearer tree.
+**What's new in this version (1.3.0):**
+• Sakdulur now speaks Spanish: the app follows your Windows language, or pick Español in the language menu
+• The assistant's error messages now appear in your language
+• Tree search is more reliable
 
 **Search terms (7):** family tree; genealogy; silsilah; ancestry; family history; GEDCOM; trah
 
@@ -142,9 +143,10 @@ PRIVAT SEJAK AWAL
 
 Dalam Bahasa Inggris, Bahasa Indonesia, atau Spanyol, mode terang atau gelap. Gratis. Memerlukan koneksi internet.
 
-**Yang baru di versi ini:**
-Rilis pertama di Windows: jenis hubungan (kandung, angkat, tiri, asuh, wali, susuan), status pasangan dengan
-tanggal nikah dan cerai, saudara dikelompokkan (kandung, seayah/seibu, tiri, asuh), dan pohon yang lebih jelas.
+**Yang baru di versi ini (1.3.0):**
+• Sakdulur kini tersedia dalam bahasa Spanyol: aplikasi mengikuti bahasa Windows, atau pilih Español di menu bahasa
+• Pesan galat asisten kini tampil dalam bahasa Anda
+• Pencarian di pohon lebih andal
 
 **Kata pencarian (7):** silsilah keluarga; pohon keluarga; trah; bani; genealogi; family tree; GEDCOM
 
