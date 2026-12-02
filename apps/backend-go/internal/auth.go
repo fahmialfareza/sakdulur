@@ -105,14 +105,17 @@ func verifyCredentials(c *gin.Context, identifier, password string) *User {
 		responseError(c, "Missing email/username or password", 400)
 		return nil
 	}
-	if !limitByKey(c, "login:"+strings.ToLower(identifier), 10, 15*time.Minute) {
+	// Per identifier and client address: wrong passwords sent from one place can't lock the account's owner
+	// out from anywhere else.
+	if !limitByKey(c, "login:"+strings.ToLower(identifier)+":ip:"+clientIP(c), 10, 15*time.Minute) {
 		return nil
 	}
 	user, err := findUserByLogin(c, identifier)
 	hash := ""
 	if err == nil {
-		// Email and username share one counter per account.
-		if !limitByKey(c, "login-user:"+user.ID, 10, 15*time.Minute) {
+		// Email and username share one counter per account. It is well above the per-address limit: it only
+		// caps guessing spread over many addresses.
+		if !limitByKey(c, loginAccountKey(user.ID), 100, 15*time.Minute) {
 			return nil
 		}
 		hash = user.Password
@@ -134,6 +137,15 @@ func verifyCredentials(c *gin.Context, identifier, password string) *User {
 		}
 	}
 	return user
+}
+
+func loginAccountKey(userID string) string { return "login-user:" + userID }
+
+// clearLoginLimit lets the account's owner sign in right after resetting the password.
+func clearLoginLimit(ctx context.Context, userID string) {
+	if RedisClient != nil {
+		RedisClient.Del(ctx, redisKeyPrefix+"rl:"+loginAccountKey(userID))
+	}
 }
 
 // signIn is the legacy login used by the current frontend: {username, password} -> {user, token}.
@@ -473,7 +485,7 @@ func resetPassword(c *gin.Context) {
 		responseError(c, "Invalid request body", 400)
 		return
 	}
-	var badPassword string
+	var badPassword, resetUserID string
 	err := DB.WithContext(c).Transaction(func(tx *gorm.DB) error {
 		tok, err := consumeAuthToken(tx, body.Token, "reset_password")
 		if err != nil {
@@ -501,8 +513,12 @@ func resetPassword(c *gin.Context) {
 		if err := invalidateAuthTokens(tx, user.ID, "verify_email"); err != nil {
 			return err
 		}
+		resetUserID = user.ID
 		return revokeSessionsTx(tx, user.ID, "")
 	})
+	if err == nil {
+		clearLoginLimit(c, resetUserID)
+	}
 	switch {
 	case errors.Is(err, errTokenInvalid):
 		responseError(c, "This link is invalid or has expired", 410)
