@@ -973,5 +973,46 @@
     "more": "Más guías",
     "landingTitle": "Guías",
     "landingBody": "¿Es tu primer árbol genealógico? Empieza aquí."
+  },
+  "kinship": {
+    "tab": "Parentescos",
+    "empty": "Todavía nadie de este árbol está emparentado con {name}.",
+    "filter": "Filtrar por nombre",
+    "count": "{count, plural, one {# persona} other {# personas}}",
+    "groups": {
+      "ancestors": "Padres y antepasados",
+      "descendants": "Hijos y descendientes",
+      "siblings": "Hermanos y primos",
+      "uncles": "Tíos",
+      "nephews": "Sobrinos",
+      "marriage": "Familia política"
+    },
+    "intro": "Cómo se relaciona cada persona del árbol con {name}.",
+    "you": "Eres tú",
+    "yours": "Tu {relation}",
+    "markMe": "Soy yo",
+    "unmarkMe": "No soy yo",
+    "meHint": "Indica quién eres para ver cómo se relaciona cada persona contigo.",
+    "meTaken": "Otro miembro ya indicó que esta persona es él o ella.",
+    "meSaved": "Guardado: esta persona eres tú.",
+    "meCleared": "Ya no estás vinculado a esta persona.",
+    "memberIs": "Es {name} en este árbol",
+    "rel": {
+      "parent": "{kind, select, adopted {{gender, select, male {Padre adoptivo} female {Madre adoptiva} other {Progenitor adoptivo}}} step {{gender, select, male {Padrastro} female {Madrastra} other {Padrastro o madrastra}}} foster {{gender, select, male {Padre de acogida} female {Madre de acogida} other {Progenitor de acogida}}} guardian {{gender, select, male {Tutor} female {Tutora} other {Tutor}}} milk {{gender, select, male {Padre de leche} female {Madre de leche} other {Progenitor de leche}}} other {{gender, select, male {Padre} female {Madre} other {Progenitor}}}}",
+      "ancestor": "{gen, select, 2 {{gender, select, male {Abuelo} female {Abuela} other {Abuelo o abuela}}} 3 {{gender, select, male {Bisabuelo} female {Bisabuela} other {Bisabuelo o bisabuela}}} 4 {{gender, select, male {Tatarabuelo} female {Tatarabuela} other {Tatarabuelo o tatarabuela}}} 5 {{gender, select, male {Trastatarabuelo} female {Trastatarabuela} other {Trastatarabuelo o trastatarabuela}}} other {{gender, select, male {Antepasado ({gen}.ª generación)} female {Antepasada ({gen}.ª generación)} other {Antepasado ({gen}.ª generación)}}}}",
+      "child": "{kind, select, adopted {{gender, select, male {Hijo adoptivo} female {Hija adoptiva} other {Hijo adoptivo}}} step {{gender, select, male {Hijastro} female {Hijastra} other {Hijastro o hijastra}}} foster {{gender, select, male {Hijo de acogida} female {Hija de acogida} other {Hijo de acogida}}} guardian {{gender, select, male {Pupilo} female {Pupila} other {Pupilo}}} milk {{gender, select, male {Hijo de leche} female {Hija de leche} other {Hijo de leche}}} other {{gender, select, male {Hijo} female {Hija} other {Hijo o hija}}}}",
+      "descendant": "{gen, select, 2 {{gender, select, male {Nieto} female {Nieta} other {Nieto o nieta}}} 3 {{gender, select, male {Bisnieto} female {Bisnieta} other {Bisnieto o bisnieta}}} 4 {{gender, select, male {Tataranieto} female {Tataranieta} other {Tataranieto o tataranieta}}} 5 {{gender, select, male {Trastataranieto} female {Trastataranieta} other {Trastataranieto o trastataranieta}}} other {{gender, select, male {Descendiente ({gen}.ª generación)} female {Descendiente ({gen}.ª generación)} other {Descendiente ({gen}.ª generación)}}}}",
+      "sibling": "{kind, select, half {{gender, select, male {Medio hermano} female {Media hermana} other {Medio hermano o media hermana}}} step {{gender, select, male {Hermanastro} female {Hermanastra} other {Hermanastro o hermanastra}}} adopted {{gender, select, male {Hermano adoptivo} female {Hermana adoptiva} other {Hermano adoptivo}}} foster {{gender, select, male {Hermano de acogida} female {Hermana de acogida} other {Hermano de acogida}}} milk {{gender, select, male {Hermano de leche} female {Hermana de leche} other {Hermano de leche}}} other {{gender, select, male {Hermano} female {Hermana} other {Hermano o hermana}}}}",
+      "uncle": "{gen, select, 1 {{gender, select, male {Tío} female {Tía} other {Tío o tía}}} 2 {{gender, select, male {Tío abuelo} female {Tía abuela} other {Tío abuelo o tía abuela}}} 3 {{gender, select, male {Tío bisabuelo} female {Tía bisabuela} other {Tío bisabuelo o tía bisabuela}}} other {{gender, select, male {Tío lejano} female {Tía lejana} other {Tío lejano o tía lejana}}}}{marriage, select, yes {{gender, select, male { político} female { política} other { político}}} other {}}",
+      "nephew": "{gen, select, 1 {{gender, select, male {Sobrino} female {Sobrina} other {Sobrino o sobrina}}} 2 {{gender, select, male {Sobrino nieto} female {Sobrina nieta} other {Sobrino nieto o sobrina nieta}}} 3 {{gender, select, male {Sobrino bisnieto} female {Sobrina bisnieta} other {Sobrino bisnieto o sobrina bisnieta}}} other {{gender, select, male {Sobrino lejano} female {Sobrina lejana} other {Sobrino lejano o sobrina lejana}}}}{marriage, select, yes {{gender, select, male { político} female { política} other { político}}} other {}}",
+      "cousin": "{removed, plural, =1 {{degree, select, 1 {{elder, select, yes {{gender, select, male {Tío segundo} female {Tía segunda} other {Tío segundo o tía segunda}}} other {{gender, select, male {Sobrino segundo} female {Sobrina segunda} other {Sobrino segundo o sobrina segunda}}}}{marriage, select, yes {{gender, select, male { político} female { política} other { político}}} other {}}} other {{degree, select, 1 {{gender, select, male {Primo hermano} female {Prima hermana} other {Primo hermano o prima hermana}}} 2 {{gender, select, male {Primo segundo} female {Prima segunda} other {Primo segundo o prima segunda}}} 3 {{gender, select, male {Primo tercero} female {Prima tercera} other {Primo tercero o prima tercera}}} other {{gender, select, male {Primo de {degree}.º grado} female {Prima de {degree}.º grado} other {Primo de {degree}.º grado}}}}{removed, plural, =0 {} one { (una generación de diferencia)} other { (# generaciones de diferencia)}}{marriage, select, yes {{gender, select, male { político} female { política} other { político}}} other {}}}}} other {{degree, select, 1 {{gender, select, male {Primo hermano} female {Prima hermana} other {Primo hermano o prima hermana}}} 2 {{gender, select, male {Primo segundo} female {Prima segunda} other {Primo segundo o prima segunda}}} 3 {{gender, select, male {Primo tercero} female {Prima tercera} other {Primo tercero o prima tercera}}} other {{gender, select, male {Primo de {degree}.º grado} female {Prima de {degree}.º grado} other {Primo de {degree}.º grado}}}}{removed, plural, =0 {} one { (una generación de diferencia)} other { (# generaciones de diferencia)}}{marriage, select, yes {{gender, select, male { político} female { política} other { político}}} other {}}}}",
+      "spouse": "{status, select, divorced {{gender, select, male {Exesposo} female {Exesposa} other {Excónyuge}}} separated {{gender, select, male {Esposo (separados)} female {Esposa (separados)} other {Cónyuge (separados)}}} engaged {{gender, select, male {Prometido} female {Prometida} other {Prometido o prometida}}} partner {Pareja} widowed {{gender, select, male {Difunto esposo} female {Difunta esposa} other {Difunto cónyuge}}} other {{gender, select, male {Esposo} female {Esposa} other {Cónyuge}}}}",
+      "parentInLaw": "{gender, select, male {Suegro} female {Suegra} other {Suegro o suegra}}",
+      "siblingInLaw": "{gender, select, male {Cuñado} female {Cuñada} other {Cuñado o cuñada}}",
+      "childInLaw": "{gender, select, male {Yerno} female {Nuera} other {Hijo político}}",
+      "grandchildInLaw": "{gender, select, male {Nieto político} female {Nieta política} other {Nieto político}}",
+      "coParentInLaw": "{gender, select, male {Consuegro} female {Consuegra} other {Consuegro o consuegra}}",
+      "relativeByMarriage": "{gender, select, male {Pariente político} female {Pariente política} other {Pariente político}}"
+    }
   }
 }

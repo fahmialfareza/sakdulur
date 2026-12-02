@@ -30,6 +30,7 @@ func RegisterRoutes(rg *gin.Engine) {
 		trees.GET("/:treeId/members", member, listMembers)
 		trees.PATCH("/:treeId/members/:userId", owner, updateMember)
 		trees.DELETE("/:treeId/members/:userId", member, removeMember)
+		trees.PUT("/:treeId/me/person", member, setMePerson)
 
 		trees.GET("/:treeId/invites", owner, listInvites)
 		trees.POST("/:treeId/invites", RateLimitMiddleware("invites", 10, time.Minute, true), owner, createInvite)

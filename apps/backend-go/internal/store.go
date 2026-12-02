@@ -152,6 +152,10 @@ func deletePersonRepo(ctx context.Context, treeID, id string) (*Person, error) {
 	if err := DB.WithContext(ctx).Scopes(inTree(treeID)).Delete(&personRow{}, "id = ?", id).Error; err != nil {
 		return nil, err
 	}
+	// "This is me" links to a deleted person are dropped (people are soft-deleted, so no foreign key does it).
+	if err := DB.WithContext(ctx).Model(&treeMemberRow{}).Where("tree_id = ? AND person_id = ?", treeID, id).Update("person_id", nil).Error; err != nil {
+		return nil, err
+	}
 	bumpTreeCache(ctx, treeID)
 	return row.toModel(), nil
 }

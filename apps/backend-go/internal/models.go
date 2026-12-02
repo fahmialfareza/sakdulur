@@ -53,6 +53,8 @@ type TreeMember struct {
 	Email    string    `json:"email,omitempty"`
 	Role     TreeRole  `json:"role"`
 	JoinedAt time.Time `json:"joinedAt"`
+	// PersonID is the person in the tree this member marked as themselves ("This is me"), if any.
+	PersonID string `json:"personId,omitempty"`
 }
 
 type TreeInvite struct {

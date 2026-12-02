@@ -269,3 +269,30 @@ func acceptInvite(c *gin.Context) {
 		responseSuccess(c, tree, 200)
 	}
 }
+
+// setMePerson serves PUT /api/trees/:treeId/me/person {personId}: any member marks which person in the tree is
+// them ("This is me"), or clears it with an empty personId. Cards then say how each person is related to them.
+func setMePerson(c *gin.Context) {
+	defer newrelic.FromContext(c.Request.Context()).StartSegment("handler/setMePerson").End()
+	var body struct {
+		PersonID *string `json:"personId"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil || body.PersonID == nil {
+		responseError(c, "Invalid request body", 400)
+		return
+	}
+	access := currentAccess(c)
+	err := setMemberPersonRepo(c, access.TreeID, access.UserID, *body.PersonID)
+	switch {
+	case errors.Is(err, gorm.ErrRecordNotFound):
+		responseError(c, "Person not found in this tree", 404)
+		return
+	case errors.Is(err, errPersonClaimed):
+		responseError(c, "Another member already marked this person as themselves", 409)
+		return
+	case err != nil:
+		abortServerError(c, err)
+		return
+	}
+	responseSuccess(c, gin.H{"personId": *body.PersonID}, 200)
+}

@@ -163,7 +163,8 @@ export interface GraphPerson {
 }
 
 export interface Graph {
-  tree: { _id: string; name: string; role: TreeRole; branchScoped: boolean };
+  /** mePersonId: the person this member marked as themselves ("This is me"); "" when none. */
+  tree: { _id: string; name: string; role: TreeRole; branchScoped: boolean; mePersonId?: string };
   people: GraphPerson[];
   unions: GraphUnion[];
   parentChild: GraphParentChild[];
@@ -196,6 +197,8 @@ export interface TreeMember {
   email?: string;
   role: TreeRole;
   joinedAt: string;
+  /** The person in the tree this member marked as themselves, if any. */
+  personId?: string;
 }
 
 export interface TreeInvite {

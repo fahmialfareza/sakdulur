@@ -215,12 +215,18 @@ func getTreeGraph(c *gin.Context) {
 		_, ok := writable[people[i].ID]
 		people[i].CanEdit = all || ok
 	}
+	mePersonID, err := memberPersonRepo(c, access.TreeID, access.UserID)
+	if err != nil {
+		abortServerError(c, err)
+		return
+	}
 	responseSuccess(c, gin.H{
 		"tree": gin.H{
 			"_id":          tree.ID,
 			"name":         tree.Name,
 			"role":         access.Role,
 			"branchScoped": tree.BranchScoped,
+			"mePersonId":   mePersonID, // per user, so never in the cached graph
 		},
 		"people":      people,
 		"unions":      g.Unions,

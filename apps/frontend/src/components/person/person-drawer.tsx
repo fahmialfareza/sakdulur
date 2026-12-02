@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff, Copy, Crosshair, Heart, Loader2, RefreshCw, MapPin, MessageCircle, Pencil, Phone, Trash2, UserRoundPlus, Users } from "lucide-react";
+import { CloudOff, Copy, Crosshair, Heart, Loader2, RefreshCw, MapPin, MessageCircle, Pencil, Phone, Trash2, UserRoundCheck, UserRoundPlus, UserRoundX, Users } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
@@ -10,13 +10,15 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { errorMessage } from "@/lib/api/client";
-import { useDeletePerson, usePerson, useSyncFromOriginal } from "@/lib/api/hooks";
+import { ApiError, errorMessage } from "@/lib/api/client";
+import { useDeletePerson, usePerson, useSetMePerson, useSyncFromOriginal } from "@/lib/api/hooks";
 import type { Graph, Person, TreeRole } from "@/lib/api/types";
 import { formatPartialDate, whatsappLink } from "@/lib/format";
 import { useOffline } from "@/lib/offline";
 import { relativesOf } from "@/lib/relatives";
+import { useKinLabel, useKinship } from "@/lib/use-kinship";
 import { useMediaQuery } from "@/lib/use-media-query";
+import { KinshipPanel } from "./kinship-panel";
 import { PersonForm } from "./person-form";
 import { RelativesPanel } from "./relatives-panel";
 import { SharingPanel } from "./sharing-panel";
@@ -62,6 +64,21 @@ export function PersonDrawer({
   const showSharing = role === "owner" && !!graph?.tree.branchScoped;
   const birthPosition = personId ? relativesOf(graph, personId).birthPosition : undefined;
   const tr = useTranslations("relatives");
+  const tk = useTranslations("kinship");
+  // "This is me": the person this member marked as themselves, when still in the tree.
+  const mePersonId = graph?.tree.mePersonId && graph.people.some((p) => p._id === graph.tree.mePersonId) ? graph.tree.mePersonId : "";
+  const setMe = useSetMePerson(treeId);
+  const kinToMe = useKinship(graph, mePersonId);
+  const { yours } = useKinLabel();
+  const meKin = personId && personId !== mePersonId ? kinToMe.get(personId) : undefined;
+  const markMe = async (id: string) => {
+    try {
+      await setMe.mutateAsync(id);
+      toast.success(id ? tk("meSaved") : tk("meCleared"));
+    } catch (err) {
+      toast.error(err instanceof ApiError && err.status === 409 ? tk("meTaken") : errorMessage(err));
+    }
+  };
   const q = (x: "exact" | "about" | "before" | "after") => tp(`qualifier.${x}`);
 
   return (
@@ -80,6 +97,8 @@ export function PersonDrawer({
                   {person.nickname ? <span>“{person.nickname}”</span> : null}
                   <Badge variant="secondary">{tp(`statuses.${person.status}`)}</Badge>
                   {birthPosition && birthPosition.total > 1 ? <Badge variant="outline">{tr("birthPosition", birthPosition)}</Badge> : null}
+                  {person._id === mePersonId ? <Badge>{tk("you")}</Badge> : null}
+                  {meKin && summary ? <Badge>{yours(meKin, summary)}</Badge> : null}
                 </SheetDescription>
               </div>
             </div>
@@ -107,6 +126,7 @@ export function PersonDrawer({
             <TabsList className="mx-5 mt-4 grid h-11 w-auto grid-cols-[repeat(auto-fit,minmax(0,1fr))] md:h-9">
               <TabsTrigger value="overview">{t("overview")}</TabsTrigger>
               <TabsTrigger value="relatives">{t("relatives")}</TabsTrigger>
+              <TabsTrigger value="kinship">{tk("tab")}</TabsTrigger>
               {canEdit ? <TabsTrigger value="edit">{t("edit")}</TabsTrigger> : null}
               {showSharing ? <TabsTrigger value="sharing">{t("sharing")}</TabsTrigger> : null}
             </TabsList>
@@ -221,6 +241,15 @@ export function PersonDrawer({
                     <Button variant="secondary" size="sm" onClick={() => onFocus(person._id)}>
                       <Crosshair className="size-4" aria-hidden /> {t("centerHere")}
                     </Button>
+                    {person._id === mePersonId ? (
+                      <Button variant="outline" size="sm" disabled={setMe.isPending || offline} onClick={() => markMe("")}>
+                        <UserRoundX className="size-4" aria-hidden /> {tk("unmarkMe")}
+                      </Button>
+                    ) : (
+                      <Button variant="outline" size="sm" disabled={setMe.isPending || offline} onClick={() => markMe(person._id)} title={mePersonId ? undefined : tk("meHint")}>
+                        <UserRoundCheck className="size-4" aria-hidden /> {tk("markMe")}
+                      </Button>
+                    )}
                     {canEdit ? (
                       <ConfirmDialog
                         trigger={
@@ -243,6 +272,9 @@ export function PersonDrawer({
                       />
                     ) : null}
                   </div>
+                </TabsContent>
+                <TabsContent value="kinship" className="mt-0">
+                  <KinshipPanel personId={person._id} graph={graph} onFocus={onFocus} />
                 </TabsContent>
                 <TabsContent value="relatives" className="mt-0">
                   <RelativesPanel treeId={treeId} personId={person._id} graph={graph} canEdit={canEdit} onFocus={onFocus} onAddRelative={onAddRelative} />
