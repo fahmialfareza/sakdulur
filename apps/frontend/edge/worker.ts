@@ -241,7 +241,11 @@ async function relayAuth(
 
 async function logout(req: Request, env: Env): Promise<Response> {
   if (!sameOrigin(req, new URL(req.url))) return json({ status: 403, message: "Cross-site request blocked" }, 403);
-  const token = cookie(req, ACCESS_COOKIE);
+  let token = cookie(req, ACCESS_COOKIE);
+  // The access cookie lapses after ~15 idle minutes, but the refresh token still names the session:
+  // trade it for an access token so the session is revoked on the API, not just forgotten here.
+  const refreshToken = cookie(req, REFRESH_COOKIE);
+  if (!token && refreshToken) token = (await refreshSession(req, env, refreshToken))?.accessToken;
   if (token) {
     // Best effort: a slow API must not hold up signing out on this device.
     await fetch(`${backendUrl(env)}/api/auth/logout`, {

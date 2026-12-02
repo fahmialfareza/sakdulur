@@ -1,13 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import { clientIpHeaders, serverEnv } from "@/lib/server/env";
-import { ACCESS_COOKIE, CLEAR_OFFLINE_DATA, clearSessionCookies, isSameOrigin } from "@/lib/server/session";
+import {
+  ACCESS_COOKIE,
+  CLEAR_OFFLINE_DATA,
+  clearSessionCookies,
+  isSameOrigin,
+  REFRESH_COOKIE,
+  refreshSession,
+} from "@/lib/server/session";
 
 // Revokes the session on the API (best effort), clears the cookies and the device's offline copy.
 export async function POST(req: NextRequest) {
   if (!isSameOrigin(req)) {
     return NextResponse.json({ status: 403, message: "Cross-site request blocked" }, { status: 403 });
   }
-  const token = req.cookies.get(ACCESS_COOKIE)?.value;
+  let token = req.cookies.get(ACCESS_COOKIE)?.value;
+  // The access cookie lapses after ~15 idle minutes, but the refresh token still names the session:
+  // trade it for an access token so the session is revoked on the API, not just forgotten here.
+  const refreshToken = req.cookies.get(REFRESH_COOKIE)?.value;
+  if (!token && refreshToken) token = (await refreshSession(refreshToken, req))?.accessToken;
   if (token) {
     await fetch(`${serverEnv.backendUrl}/api/auth/logout`, {
       method: "POST",
