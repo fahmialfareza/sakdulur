@@ -71,5 +71,19 @@ export function setMessages(treeId: string, next: Message[] | ((prev: Message[])
   }
 }
 
+/** Forgets every Ask conversation in this tab: they belong to the account that asked (sign-out, another account). */
+export function clearConversations() {
+  conversations.clear();
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith(storageKey(""))) sessionStorage.removeItem(key);
+    }
+  } catch {
+    // storage unavailable: nothing was kept
+  }
+  listeners.forEach((l) => l());
+}
+
 export const setPending = (treeId: string, pending: boolean) => update(treeId, { pending });
 export const setApplying = (treeId: string, applying: boolean) => update(treeId, { applying });
