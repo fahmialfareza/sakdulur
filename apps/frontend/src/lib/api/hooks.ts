@@ -353,3 +353,12 @@ export function useSyncFromOriginal(treeId: string) {
     onSuccess: invalidate,
   });
 }
+
+/** "This is me": links the signed-in member to a person in the tree ("" unlinks). */
+export function useSetMePerson(treeId: string) {
+  const invalidate = useInvalidateTree(treeId);
+  return useMutation({
+    mutationFn: (personId: string) => api.put<{ personId: string }>(`${t(treeId)}/me/person`, { personId }),
+    onSuccess: invalidate,
+  });
+}

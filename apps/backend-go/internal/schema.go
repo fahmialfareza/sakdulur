@@ -74,6 +74,7 @@ type treeMemberRow struct {
 	TreeID    string `gorm:"primaryKey;type:text"`
 	UserID    string `gorm:"primaryKey;type:text"`
 	Role      string
+	PersonID  *string
 	CreatedAt time.Time
 }
 

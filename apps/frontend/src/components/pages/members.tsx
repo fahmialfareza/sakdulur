@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { errorMessage } from "@/lib/api/client";
-import { useCreateInvite, useInvites, useMe, useMembers, useRemoveMember, useRevokeInvite, useUpdateMember } from "@/lib/api/hooks";
+import { useCreateInvite, useGraph, useInvites, useMe, useMembers, useRemoveMember, useRevokeInvite, useUpdateMember } from "@/lib/api/hooks";
 import type { TreeRole } from "@/lib/api/types";
 import { initials } from "@/lib/format";
 import { shareLink, useNativePlatform } from "@/lib/native";
@@ -36,6 +36,10 @@ export function Members({ treeId }: { treeId: string }) {
   const role = useOnlineRole(me?.trees.find((x) => x._id === treeId)?.role ?? "viewer");
   const isOwner = role === "owner";
   const { data: members, isLoading } = useMembers(treeId);
+  const { data: graph } = useGraph(treeId);
+  const tk = useTranslations("kinship");
+  // "This is me" links: the person each member marked as themselves.
+  const personName = (id?: string) => (id ? graph?.people.find((p) => p._id === id)?.name : undefined);
   const { data: invites } = useInvites(treeId, isOwner);
   const updateMember = useUpdateMember(treeId);
   const removeMember = useRemoveMember(treeId);
@@ -145,7 +149,9 @@ export function Members({ treeId }: { treeId: string }) {
                     <span className="block truncate text-sm font-medium">
                       {m.name} {self ? <span className="text-muted-foreground">({t("you")})</span> : null}
                     </span>
-                    <span className="block truncate text-xs text-muted-foreground">{m.email || m.username}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {[m.email || m.username, personName(m.personId) ? tk("memberIs", { name: personName(m.personId)! }) : null].filter(Boolean).join(" · ")}
+                    </span>
                   </span>
                   {isOwner && !self ? (
                     <Select

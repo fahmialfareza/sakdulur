@@ -37,6 +37,9 @@ jobs:
       - name: Message keys
         run: pnpm --filter frontend check-messages
 
+      - name: Kinship labels
+        run: pnpm --filter frontend check-kinship
+
       - name: Build
         run: pnpm --filter frontend build
 

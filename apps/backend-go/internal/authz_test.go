@@ -486,3 +486,51 @@ func TestTreesMembersAndInvites(t *testing.T) {
 	expectStatus(t, dave, 404, []routeCase{{"GET", "/api/trees/" + treeA, nil}})
 	expectStatus(t, alice, 404, []routeCase{{"GET", "/api/person/" + pA1, nil}})
 }
+
+// "This is me": any member, viewers included, marks one person of the same tree as themselves; one member per person.
+func TestMePerson(t *testing.T) {
+	resetDB(t)
+	path := "/api/trees/" + treeA + "/me/person"
+	me := func(user, tree string) string {
+		t.Helper()
+		res := call(t, user, "GET", "/api/trees/"+tree+"/graph", nil)
+		if res.Status != 200 {
+			t.Fatalf("graph for %s: %d", user, res.Status)
+		}
+		got, _ := res.data().(map[string]any)["tree"].(map[string]any)["mePersonId"].(string)
+		return got
+	}
+	expectStatus(t, carol, 404, []routeCase{{"PUT", path, map[string]any{"personId": pA1}}}) // not a member of tree A
+	expectStatus(t, bob, 400, []routeCase{{"PUT", path, map[string]any{}}})
+	expectStatus(t, bob, 404, []routeCase{{"PUT", path, map[string]any{"personId": pB1}}})  // person of another tree
+	expectStatus(t, dave, 200, []routeCase{{"PUT", path, map[string]any{"personId": pA1}}}) // a viewer may say who they are
+	if got := me(dave, treeA); got != pA1 {
+		t.Errorf("viewer's me = %q, want %q", got, pA1)
+	}
+	if got := me(bob, treeA); got != "" {
+		t.Errorf("me is per member: bob sees %q", got)
+	}
+	expectStatus(t, bob, 409, []routeCase{{"PUT", path, map[string]any{"personId": pA1}}}) // already dave's
+	expectStatus(t, bob, 200, []routeCase{{"PUT", path, map[string]any{"personId": pA2}}})
+	for _, m := range call(t, alice, "GET", "/api/trees/"+treeA+"/members", nil).list() {
+		mm := m.(map[string]any)
+		want := map[string]string{dave: pA1, bob: pA2}[mm["userId"].(string)]
+		if got, _ := mm["personId"].(string); got != want {
+			t.Errorf("members: %s personId = %q, want %q", mm["userId"], got, want)
+		}
+	}
+	expectStatus(t, dave, 200, []routeCase{{"PUT", path, map[string]any{"personId": ""}}}) // "not me"
+	if got := me(dave, treeA); got != "" {
+		t.Errorf("cleared me = %q", got)
+	}
+	// Deleting the person drops the link.
+	expectStatus(t, alice, 200, []routeCase{{"DELETE", "/api/person/" + pA2, nil}})
+	if got := me(bob, treeA); got != "" {
+		t.Errorf("me after the person was deleted = %q", got)
+	}
+	var linked int64
+	DB.Model(&treeMemberRow{}).Where("person_id IS NOT NULL").Count(&linked)
+	if linked != 0 {
+		t.Errorf("%d links left after delete", linked)
+	}
+}

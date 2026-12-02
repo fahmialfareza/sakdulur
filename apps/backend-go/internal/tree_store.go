@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/newrelic/go-agent/v3/newrelic"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -181,11 +182,12 @@ func listMembersRepo(ctx context.Context, treeID string) ([]TreeMember, error) {
 		Username  string
 		Email     *string
 		Role      string
+		PersonID  *string
 		CreatedAt time.Time
 	}
 	err := DB.WithContext(ctx).
 		Table("tree_members").
-		Select("tree_members.user_id, users.name, users.username, users.email, tree_members.role, tree_members.created_at").
+		Select("tree_members.user_id, users.name, users.username, users.email, tree_members.role, tree_members.person_id, tree_members.created_at").
 		Joins("JOIN users ON users.id = tree_members.user_id AND users.deleted_at IS NULL").
 		Where("tree_members.tree_id = ?", treeID).
 		Order("tree_members.created_at, tree_members.user_id").
@@ -196,6 +198,9 @@ func listMembersRepo(ctx context.Context, treeID string) ([]TreeMember, error) {
 	out := make([]TreeMember, 0, len(rows))
 	for _, r := range rows {
 		m := TreeMember{UserID: r.UserID, Name: r.Name, Username: r.Username, Role: TreeRole(r.Role), JoinedAt: r.CreatedAt}
+		if r.PersonID != nil {
+			m.PersonID = *r.PersonID
+		}
 		if r.Email != nil {
 			m.Email = *r.Email
 		}
@@ -449,4 +454,45 @@ func verifiedEmailRepo(ctx context.Context, userID string) (string, error) {
 		return "", err
 	}
 	return deref(row.Email), nil
+}
+
+var errPersonClaimed = errors.New("person already linked to another member")
+
+// setMemberPersonRepo links (personID) or unlinks ("") the person a member marked as themselves.
+func setMemberPersonRepo(ctx context.Context, treeID, userID, personID string) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	var value any
+	if personID != "" {
+		var n int64
+		if err := DB.WithContext(ctx).Model(&personRow{}).Scopes(inTree(treeID)).Where("id = ?", personID).Count(&n).Error; err != nil {
+			return err
+		}
+		if n == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		value = personID
+	}
+	err := DB.WithContext(ctx).Model(&treeMemberRow{}).
+		Where("tree_id = ? AND user_id = ?", treeID, userID).Update("person_id", value).Error
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == "23505" {
+		return errPersonClaimed
+	}
+	return err
+}
+
+// memberPersonRepo returns the person the member marked as themselves, or "" (also when that person was deleted).
+func memberPersonRepo(ctx context.Context, treeID, userID string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+	defer cancel()
+	var ids []string
+	err := DB.WithContext(ctx).Table("tree_members").
+		Joins("JOIN people ON people.id = tree_members.person_id AND people.deleted_at IS NULL").
+		Where("tree_members.tree_id = ? AND tree_members.user_id = ?", treeID, userID).
+		Pluck("tree_members.person_id", &ids).Error
+	if err != nil || len(ids) == 0 {
+		return "", err
+	}
+	return ids[0], nil
 }
