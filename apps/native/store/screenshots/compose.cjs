@@ -13,10 +13,10 @@ const FL = path.join(ROOT, "fastlane");
 const IN = process.env.IN || "/tmp/sakdulur-shots";
 const chrome = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 // Store locale folders per app language. Spanish goes to Latin America and Spain alike: the App Store's es-MX and
-// es-ES, Play's es-419 and es-ES, and the Microsoft Store's es-ES.
+// es-ES and Play's es-419 and es-ES. The Microsoft Store lists English and Indonesian only.
 const LOCALE = { id: ["id"], en: ["en-US"], es: ["es-MX", "es-ES"] };
 const PLAY_LOCALE = { id: ["id"], en: ["en-US"], es: ["es-419", "es-ES"] };
-const WINDOWS_LOCALE = { id: ["id"], en: ["en-US"], es: ["es-ES"] };
+const WINDOWS_LOCALE = { id: ["id"], en: ["en-US"], es: [] };
 
 const SLIDES = [
   { shot: "tree", id: ["Silsilah keluarga,", "disusun bersama"], en: ["Your family tree,", "built together"], es: ["Tu árbol genealógico,", "hecho en familia"],
