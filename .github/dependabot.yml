@@ -18,6 +18,19 @@ updates:
       # Major upgrades are reviewed and done by hand.
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+  - package-ecosystem: cargo
+    # Tauri shell; the local plugins/sakdulur crate is a path dependency
+    # resolved in this same Cargo.lock.
+    directory: /apps/native/src-tauri
+    schedule:
+      interval: weekly
+    groups:
+      cargo-minor:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Major upgrades are reviewed and done by hand.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
