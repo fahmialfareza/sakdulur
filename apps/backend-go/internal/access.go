@@ -196,6 +196,12 @@ func abortNotFound(c *gin.Context) {
 
 func abortServerError(c *gin.Context, err error) {
 	newrelic.FromContext(c.Request.Context()).NoticeError(err)
+	if isDBUnavailable(err) {
+		// Postgres is restarting (db_retry.go): a moment later the same request works.
+		responseError(c, "The service is waking up. Please try again in a few seconds.", 503)
+		c.Abort()
+		return
+	}
 	responseError(c, "Internal Server Error", 500)
 	c.Abort()
 }

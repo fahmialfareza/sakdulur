@@ -1,6 +1,7 @@
 package app
 
 import (
+	"context"
 	"errors"
 	"net/mail"
 	"os"
@@ -60,6 +61,11 @@ func authenticate(roles []string) gin.HandlerFunc {
 			return
 		}
 		user, err := sessionUser(c, sessionID, userID)
+		if isDBUnavailable(err) {
+			// Not the session's fault: answering 401 here signed people out while the database restarted.
+			abortServerError(c, err)
+			return
+		}
 		if err != nil {
 			responseError(c, "Session expired, please sign in again", 401)
 			c.Abort()
@@ -253,7 +259,10 @@ func refreshTokens(c *gin.Context) {
 		responseError(c, "Invalid request body", 400)
 		return
 	}
-	pair, err := rotateRefreshToken(c, body.RefreshToken, c.Request.UserAgent(), clientIP(c))
+	// Retried while Postgres restarts: the transaction failed before committing, so the token is unchanged.
+	pair, err := withDBRetry(c, func(ctx context.Context) (*TokenPair, error) {
+		return rotateRefreshToken(ctx, body.RefreshToken, c.Request.UserAgent(), clientIP(c))
+	})
 	if errors.Is(err, errSessionInvalid) {
 		responseError(c, "Session expired, please sign in again", 401)
 		return

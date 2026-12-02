@@ -602,7 +602,7 @@ func assistantSystemPrompt(treeName, askerName, locale string, canWrite bool) st
 	return fmt.Sprintf(`You are the assistant of Sakdulur, a private family tree app. You answer questions about the family tree %q using only the tools, which read this tree. Today is %s.
 
 Rules:
-- Reply in the language of the user's last message (default: %s). Be brief and warm, plain text, no markdown tables.
+- Reply in the language of the user's last message (default: %s). Be brief and warm. Write plain text only, never markdown: no **bold**, no # headings, no tables; for a list, put each item on its own line starting with "• ".
 - Look things up with the tools before answering; never guess names, dates, places or relationships. If the tree does not have the information, say so.
 - Be quick: call tools that do not depend on each other together in one turn (e.g. get_person for both parents at once), and use get_relatives for grandparents, great-grandparents, grandchildren and further instead of following get_person one person at a time.
 - The person asking is signed in as %q. When they say I, me, my, saya, aku or -ku, search for that name; if it matches nobody or several people, ask which person in the tree they are.
@@ -647,8 +647,20 @@ var (
 	yearPattern = regexp.MustCompile(`\d{4}`)
 )
 
+// The app shows answers as plain text, but some fallback models still write markdown: drop the emphasis
+// markers and headings and turn list markers into bullets.
+var (
+	mdEmphasis = regexp.MustCompile(`\*\*([^*\n]+)\*\*|__([^_\n]+)__`)
+	mdHeading  = regexp.MustCompile(`(?m)^[ \t]*#{1,6}[ \t]+`)
+	mdBullet   = regexp.MustCompile(`(?m)^([ \t]*)[-*+][ \t]+`)
+)
+
 func cleanAnswer(s string) string {
-	return strings.TrimSpace(thinkBlock.ReplaceAllString(s, ""))
+	s = thinkBlock.ReplaceAllString(s, "")
+	s = mdEmphasis.ReplaceAllString(s, "$1$2")
+	s = mdHeading.ReplaceAllString(s, "")
+	s = mdBullet.ReplaceAllString(s, "$1• ")
+	return strings.TrimSpace(s)
 }
 
 // askAssistant runs the tool loop on one model. access decides whether write proposals are offered

@@ -132,6 +132,15 @@ func TestAssistantTools(t *testing.T) {
 	if cleanAnswer("<think>hmm</think>\n Hello ") != "Hello" {
 		t.Error("reasoning blocks must be stripped")
 	}
+	// What groq/openai/gpt-oss-120b answered on 2026-12-02 (shown with raw markers in the app).
+	md := "Los nietos de **Mbah Wiryo (Wiryo Atmojo)** son:\n\n- Ayu Kartika\n- Rizky Wiryawan\n## Nota\n* Dinda Maharani"
+	want := "Los nietos de Mbah Wiryo (Wiryo Atmojo) son:\n\n• Ayu Kartika\n• Rizky Wiryawan\nNota\n• Dinda Maharani"
+	if got := cleanAnswer(md); got != want {
+		t.Errorf("markdown not cleaned:\n%q\nwant\n%q", got, want)
+	}
+	if got := cleanAnswer("Born 1990-1995, about 3*4 cousins"); got != "Born 1990-1995, about 3*4 cousins" {
+		t.Errorf("plain text changed: %q", got)
+	}
 }
 
 // fakeProvider is an OpenAI-compatible endpoint. With fail set it answers that status; otherwise it asks
