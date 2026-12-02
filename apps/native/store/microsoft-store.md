@@ -35,8 +35,7 @@ visible report action; no input device is a minimum requirement; reviewers get t
      (name, email) to run accounts. Expect "3+/Everyone" with interactive elements "Users interact".
    - **Packages:** upload both `.msix` files (x64 and Arm64) into the same submission.
    - **Store listings:** English (United States), Indonesian and Spanish (Spain, es-ES), text below; screenshots
-     `fastlane/screenshots/windows/{en-US,id}/windows-0{1…5}-*.png` (2560×1600) in that order (Spanish reuses the
-     en-US ones for now); Store logos come from the package (no extra logo needed). Make the language with the most
+     `fastlane/screenshots/windows/{en-US,id,es-ES}/windows-0{1…5}-*.png` (2560×1600) in that order; Store logos come from the package (no extra logo needed). Make the language with the most
      users the first one shown if asked.
    - **Submission options > Notes for certification:** the reviewer steps below.
 5. **Submit for certification.** Usually 1–3 business days.

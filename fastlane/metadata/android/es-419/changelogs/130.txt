@@ -1,0 +1,4 @@
+• ¡Sakdulur ya está en español! La app sigue el idioma de tu teléfono, o elige Español en el menú de idioma
+• Los mensajes de error del asistente ahora aparecen en tu idioma
+• Mejoras para teléfonos Android más antiguos
+• La búsqueda en el árbol es más confiable

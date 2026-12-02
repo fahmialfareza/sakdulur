@@ -658,6 +658,10 @@
       "Tambahkan Rani sebagai anak Ayu, lahir 1994"
     ],
     "failed": "Belum bisa menjawab. Silakan coba lagi.",
+    "busy": "Asisten sedang sibuk. Coba lagi sebentar lagi.",
+    "off": "Asisten dinonaktifkan untuk pohon ini. Pemilik dapat mengaktifkannya di Pengaturan.",
+    "tooLarge": "Pohon ini terlalu besar untuk asisten.",
+    "limit": "Anda sudah banyak bertanya hari ini. Coba lagi nanti.",
     "interrupted": "Jawaban terputus. Silakan coba lagi.",
     "retry": "Coba lagi",
     "offTitle": "Asisten belum aktif untuk pohon ini",

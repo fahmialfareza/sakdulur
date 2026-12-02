@@ -4,7 +4,7 @@
 (es-MX, es-ES): name, subtitle, description, keywords, promotional text, support/marketing/privacy URLs, copyright,
 categories (Lifestyle, Reference), age rating (`fastlane/app-rating.json`, 13+ as in the Terms), App Review
 information with the demo account (`SAKDULUR_DEMO_ACCOUNT`) and notes (`fastlane/review-notes.txt`), and
-screenshots (Spanish has none of its own yet, so the App Store shows the primary language's).
+screenshots.
 `fastlane apple_pricing` made the app free in every country.
 
 **App Privacy** and **App Accessibility** need an Apple ID session rather than the API key, so they are set by hand.
