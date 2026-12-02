@@ -31,22 +31,24 @@ const { createTranslator } = await import("next-intl");
 //   Kid(m)=KidW(f)   KidW's parents Besan1, Besan2;  Kid's son GKid; Bro's son Nephew
 const people = {
   Gg: "male", Gg2: "female", Gpa: "male", Gma: "female", Uncle2: "male", Gu2Kid: "male", Cous2: "female",
-  Dad: "male", Mom: "female", Aunt: "female", AuntH: "male", Cous1: "male", Cous1Kid: "female",
+  Dad: "male", Mom: "female", Aunt: "female", AuntH: "male", Cous1: "male", Cous1Kid: "female", Lik: "male", Bul: "female",
   Step: "female", StepKid: "male", Ego: "female", Hus: "male", Bro: "male", BroW: "female", Half: "male",
   HusDad: "male", HusMom: "female", HusSis: "female", Kid: "male", KidW: "female", Besan1: "male", Besan2: "female",
   GKid: "female", Nephew: "male",
 };
-const pc = (parent, child, kind) => ({ parent, child, ...(kind ? { kind } : {}) });
+const pc = (parent, child, kind, order) => ({ parent, child, ...(kind ? { kind } : {}), ...(order ? { order } : {}) });
+// Ages for pakdhe/budhe (older than Dad) and paklik/bulik (younger): Aunt and Lik by birth date, Bul by birth order only.
+const born = { Dad: "1955-01-01", Aunt: "1950-01-01", Lik: "1960-01-01" };
 const graph = {
   tree: { _id: "t", name: "T", role: "owner", branchScoped: false },
-  people: Object.entries(people).map(([id, gender]) => ({ _id: id, name: id, gender, status: "alive", canEdit: true })),
+  people: Object.entries(people).map(([id, gender]) => ({ _id: id, name: id, gender, status: "alive", canEdit: true, ...(born[id] ? { birthDate: born[id] } : {}) })),
   unions: [
     ["Gg", "Gg2"], ["Gpa", "Gma"], ["Dad", "Mom", "divorced"], ["Dad", "Step"], ["Aunt", "AuntH"], ["Ego", "Hus"],
     ["Bro", "BroW"], ["HusDad", "HusMom"], ["Kid", "KidW"], ["Besan1", "Besan2"],
   ].map(([a, b, status], i) => ({ _id: `u${i}`, partners: [a, b], ...(status ? { status } : {}) })),
   parentChild: [
     pc("Gg", "Gpa"), pc("Gg2", "Gpa"), pc("Gg", "Uncle2"), pc("Gg2", "Uncle2"), pc("Uncle2", "Gu2Kid"), pc("Gu2Kid", "Cous2"),
-    pc("Gpa", "Dad"), pc("Gma", "Dad"), pc("Gpa", "Aunt"), pc("Gma", "Aunt"), pc("Aunt", "Cous1"), pc("AuntH", "Cous1"),
+    pc("Gpa", "Dad", undefined, 2), pc("Gma", "Dad"), pc("Gpa", "Lik"), pc("Gma", "Lik"), pc("Gpa", "Bul", undefined, 3), pc("Gma", "Bul"), pc("Gpa", "Aunt"), pc("Gma", "Aunt"), pc("Aunt", "Cous1"), pc("AuntH", "Cous1"),
     pc("Cous1", "Cous1Kid"), pc("Dad", "Ego"), pc("Mom", "Ego"), pc("Dad", "Bro"), pc("Mom", "Bro"), pc("Dad", "Half"),
     pc("Step", "Half"), pc("Step", "StepKid"), pc("HusDad", "Hus"), pc("HusMom", "Hus"), pc("HusDad", "HusSis"),
     pc("HusMom", "HusSis"), pc("Ego", "Kid"), pc("Hus", "Kid"), pc("Kid", "GKid"), pc("KidW", "GKid"),
@@ -65,8 +67,10 @@ const expected = {
   Bro: ["Brother", "Saudara kandung", "Hermano"],
   Half: ["Half-brother", "Saudara seayah", "Medio hermano"],
   StepKid: ["Stepbrother", "Saudara tiri", "Hermanastro"],
-  Aunt: ["Aunt", "Bibi", "Tía"],
-  AuntH: ["Uncle (by marriage)", "Paman", "Tío político"],
+  Aunt: ["Aunt", "Budhe", "Tía"], // Dad's older sister
+  AuntH: ["Uncle (by marriage)", "Pakdhe", "Tío político"], // her husband takes her title
+  Lik: ["Uncle", "Paklik", "Tío"], // Dad's younger brother, by birth date
+  Bul: ["Aunt", "Bulik", "Tía"], // Dad's younger sister, by birth order only
   Uncle2: ["Great-uncle", "Kakek (saudara kakek/nenek)", "Tío abuelo"],
   Cous1: ["First cousin", "Sepupu", "Primo hermano"],
   Cous1Kid: ["First cousin once removed", "Keponakan (anak sepupu)", "Sobrina segunda"], // a cousin's child

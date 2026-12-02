@@ -17,7 +17,9 @@ export type Kin =
   | { type: "child"; kind: ParentKind }
   | { type: "descendant"; gen: number } // 2 = grandchild
   | { type: "sibling"; kind: SiblingKind; older?: boolean; side?: "father" | "mother" }
-  | { type: "uncle"; gen: number; byMarriage?: boolean } // 1 = uncle/aunt, 2 = great-uncle
+  // 1 = uncle/aunt, 2 = great-uncle. elder (gen 1): older than the parent they are a sibling of, which decides
+  // Javanese pakdhe/budhe (older) or paklik/bulik (younger); their spouses take the same title.
+  | { type: "uncle"; gen: number; elder?: boolean; byMarriage?: boolean }
   | { type: "nephew"; gen: number; byMarriage?: boolean } // 1 = nephew/niece, 2 = grandnephew
   | { type: "cousin"; degree: number; removed: number; elder?: boolean; byMarriage?: boolean } // elder: an older generation than ego
   | { type: "spouse"; status: PartnerStatus | "widowed" }
@@ -38,6 +40,18 @@ export function kinshipFrom(graph: Graph | undefined, egoId: string): Map<string
     if (!BLOOD.includes(pc.kind ?? "birth") || !byId.has(pc.parent)) continue;
     bloodParents.set(pc.child, [...(bloodParents.get(pc.child) ?? []), pc.parent]);
   }
+  // A child's position set by hand among their parent's children ("anak ke-"), for age order without birth dates.
+  const childOrder = new Map(graph.parentChild.filter((pc) => pc.order && pc.order > 0).map((pc) => [`${pc.parent}>${pc.child}`, pc.order!]));
+  /** Whether a is older than b, two children of the same parent: birth dates first, then their order; else unknown. */
+  const olderThan = (a: string, b: string, parent: string): boolean | undefined => {
+    const pa = byId.get(a);
+    const pb = byId.get(b);
+    const byDate = pa && pb ? compareBirthDates(pa, pb) : undefined;
+    if (byDate) return byDate < 0;
+    const oa = childOrder.get(`${parent}>${a}`);
+    const ob = childOrder.get(`${parent}>${b}`);
+    return oa && ob && oa !== ob ? oa < ob : undefined;
+  };
   const partnersOf = (x: string) =>
     graph.unions.filter((u) => u.partners.includes(x)).map((u) => ({ id: u.partners[0] === x ? u.partners[1] : u.partners[0], union: u }));
   const set = (id: string, kin: Kin) => {
@@ -88,13 +102,23 @@ export function kinshipFrom(graph: Graph | undefined, egoId: string): Map<string
     const a = ancestors(from);
     const b = ancestors(to);
     let best: [number, number] | undefined;
+    let common = "";
     for (const [c, up] of a) {
       const down = b.get(c);
       if (down === undefined) continue;
-      if (!best || up + down < best[0] + best[1] || (up + down === best[0] + best[1] && Math.max(up, down) < Math.max(...best))) best = [up, down];
+      if (!best || up + down < best[0] + best[1] || (up + down === best[0] + best[1] && Math.max(up, down) < Math.max(...best))) {
+        best = [up, down];
+        common = c;
+      }
     }
     if (!best) return undefined;
     const [up, down] = best;
+    if (up === 2 && down === 1) {
+      // Uncle or aunt: compare with the parent of `from` who is their sibling (a child of the common ancestor).
+      const parent = (bloodParents.get(from) ?? []).find((p) => (bloodParents.get(p) ?? []).includes(common));
+      const elder = parent ? olderThan(to, parent, common) : undefined;
+      return { type: "uncle", gen: 1, ...(elder === undefined ? {} : { elder }) };
+    }
     if (down === 0) return up === 1 ? { type: "parent", kind: "birth" } : { type: "ancestor", gen: up };
     if (up === 0) return down === 1 ? { type: "child", kind: "birth" } : { type: "descendant", gen: down };
     if (up === 1 && down === 1) return { type: "sibling", kind: "full" };
@@ -218,7 +242,7 @@ export function kinshipMessage(k: Kin, person: Pick<GraphPerson, "gender">): { k
     status: "married",
     older: "unknown",
     side: "unknown",
-    elder: "no",
+    elder: "unknown",
   };
   switch (k.type) {
     case "parent":
@@ -240,6 +264,7 @@ export function kinshipMessage(k: Kin, person: Pick<GraphPerson, "gender">): { k
       values.gen = String(k.gen);
       values.greats = k.type === "uncle" ? k.gen - 1 : k.gen - 2;
       values.marriage = k.byMarriage ? "yes" : "no";
+      if (k.type === "uncle" && k.elder !== undefined) values.elder = k.elder ? "yes" : "no";
       break;
     case "cousin":
       values.degree = String(k.degree);
