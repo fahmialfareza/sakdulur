@@ -55,6 +55,7 @@ export interface AssistantAction {
   otherParentName?: string;
   familyId?: string;
   familyName?: string;
+  familyOldName?: string;
   fields?: AssistantPersonFields;
 }
 

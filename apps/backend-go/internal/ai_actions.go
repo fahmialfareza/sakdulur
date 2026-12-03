@@ -39,6 +39,8 @@ type assistantAction struct {
 	// add_family / rename_family.
 	FamilyID   string `json:"familyId,omitempty"`
 	FamilyName string `json:"familyName,omitempty"`
+	// rename_family: the family's current name, so the card says which family it renames.
+	FamilyOldName string `json:"familyOldName,omitempty"`
 	// add_person / update_person: the fields to set (update: only the ones that change).
 	Fields *personFields `json:"fields,omitempty"`
 }
@@ -360,7 +362,7 @@ func (r *toolRunner) propose(name, args string) (*assistantAction, string) {
 		if !okWrite {
 			return nil, "you may not rename this family"
 		}
-		return &assistantAction{Type: "rename_family", FamilyID: fam.ID, FamilyName: famName}, ""
+		return &assistantAction{Type: "rename_family", FamilyID: fam.ID, FamilyName: famName, FamilyOldName: fam.Name}, ""
 	}
 	return nil, "unknown tool"
 }

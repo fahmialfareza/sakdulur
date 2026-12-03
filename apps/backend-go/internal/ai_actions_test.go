@@ -118,7 +118,7 @@ func TestAssistantWriteProposals(t *testing.T) {
 	if act, msg := propose(t, owner, "propose_add_family", map[string]any{"name": "Bani One", "person_id": pA1}); msg != "" || act.FamilyName != "Bani One" {
 		t.Errorf("add family: %+v %q", act, msg)
 	}
-	if act, msg := propose(t, owner, "propose_rename_family", map[string]any{"family_id": fA1, "name": "Keluarga Satu"}); msg != "" || act.FamilyID != fA1 {
+	if act, msg := propose(t, owner, "propose_rename_family", map[string]any{"family_id": fA1, "name": "Keluarga Satu"}); msg != "" || act.FamilyID != fA1 || act.FamilyOldName != "FA1" {
 		t.Errorf("rename family: %+v %q", act, msg)
 	}
 	if _, msg := propose(t, owner, "propose_rename_family", map[string]any{"family_id": "nope", "name": "X"}); msg == "" {

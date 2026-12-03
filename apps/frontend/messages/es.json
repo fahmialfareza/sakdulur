@@ -686,6 +686,7 @@
       "addRelationship": "Vincular a {name} como {relation} de {relative}",
       "addFamily": "Crear la familia “{family}” centrada en {name}",
       "renameFamily": "Cambiar el nombre de la familia a “{family}”",
+      "renameFamilyFrom": "Cambiar el nombre de la familia “{from}” a “{family}”",
       "relation": {
         "parent": "padre o madre",
         "child": "hijo o hija",
