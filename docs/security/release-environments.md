@@ -16,3 +16,5 @@ An environment that does not exist yet is created on the first run with no rules
 3. Under **Environment secrets**, add the secrets listed above. Then delete the repository-level copies from **Settings → Secrets and variables → Actions**, so a workflow on any other branch cannot read them.
 
 Once that is done, a release dispatched from a branch other than `main` fails before any secret is exposed. To ship from a branch on purpose, merge it first.
+
+After moving or rotating a secret, run **Actions → Verify release secrets**. It decodes each `release` secret the way the release jobs do, then checks the signing identities, App Store profiles, keystore, App Store Connect key, Play service account and Snapcraft credentials. It makes read-only API calls only and builds or uploads nothing.
