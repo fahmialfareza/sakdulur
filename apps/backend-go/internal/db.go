@@ -37,7 +37,9 @@ func InitPostgres(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("parse DATABASE_URL: %w", err)
 	}
-	cfg.Tracer = nrpgx5.NewTracer()
+	// Query text only: bound values (password and token hashes, emails, tree content) never go to New Relic,
+	// the same rule as the GORM logger below.
+	cfg.Tracer = nrpgx5.NewTracer(nrpgx5.WithQueryParameters(false))
 	maxOpen, err := envInt("DB_MAX_OPEN_CONNS", 20)
 	if err != nil {
 		return err
