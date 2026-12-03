@@ -103,5 +103,6 @@ parts:
       icon="$(find "$SNAPCRAFT_PART_INSTALL/usr/share/icons/hicolor" -path '*/apps/sakdulur.png' | sort -V | tail -n 1)"
       sed -i "s|^Icon=.*|Icon=/${icon#"$SNAPCRAFT_PART_INSTALL/"}|" "$apps/sakdulur.desktop"
       # The app registers no handler inside the snap, so this file's Exec must pass the sign-in deep link on.
-      sed -i 's|^Exec=sakdulur$|Exec=sakdulur %u|' "$apps/sakdulur.desktop"
+      # Tauri CLI 2.13+ already writes "Exec=sakdulur %U"; older versions write a bare "Exec=sakdulur".
+      sed -i -E 's|^Exec=sakdulur( %[uU])?$|Exec=sakdulur %u|' "$apps/sakdulur.desktop"
       grep -q '^Exec=sakdulur %u$' "$apps/sakdulur.desktop"
