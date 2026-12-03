@@ -45,7 +45,9 @@ export function useActionTitle() {
       case "add_family":
         return t("addFamily", { family: a.familyName ?? "", name: a.personName ?? "" });
       case "rename_family":
-        return t("renameFamily", { family: a.familyName ?? "" });
+        return a.familyOldName
+          ? t("renameFamilyFrom", { from: a.familyOldName, family: a.familyName ?? "" })
+          : t("renameFamily", { family: a.familyName ?? "" });
     }
   };
 }

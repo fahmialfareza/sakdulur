@@ -29,6 +29,8 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Secrets for this job belong in the "production-web" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: production-web
     steps:
       - uses: actions/checkout@v7
 

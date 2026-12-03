@@ -24,6 +24,8 @@ jobs:
   build-and-upload:
     name: Build the Mac App Store package and upload it
     runs-on: macos-26
+    # Secrets for this job belong in the "release" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: release
     env:
       BUILD_NUMBER: ${{ inputs.build_number }}
       MACOS_BUNDLE_ID: com.fahmialfareza.sakdulur

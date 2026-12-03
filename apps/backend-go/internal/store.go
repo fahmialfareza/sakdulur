@@ -59,8 +59,12 @@ func repoGetAllPeople(ctx context.Context, treeID string, ownedBy []string) ([]*
 		q = q.Where("id IN (?)", DB.Model(&personOwner{}).Select("person_id").Where("user_id IN ?", ownedBy))
 	}
 	var rows []personRow
-	if err := byCreation(q).Find(&rows).Error; err != nil {
+	// The same cap as the graph: the full list embeds every relative, so it must stay bounded.
+	if err := byCreation(q).Limit(maxGraphPeople + 1).Find(&rows).Error; err != nil {
 		return nil, err
+	}
+	if len(rows) > maxGraphPeople {
+		return nil, errGraphTooLarge
 	}
 	res := make([]*Person, 0, len(rows))
 	for i := range rows {

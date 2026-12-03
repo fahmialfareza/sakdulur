@@ -686,6 +686,7 @@
       "addRelationship": "Hubungkan {name} sebagai {relation} dari {relative}",
       "addFamily": "Buat keluarga “{family}” dengan pusat {name}",
       "renameFamily": "Ganti nama keluarga menjadi “{family}”",
+      "renameFamilyFrom": "Ganti nama keluarga “{from}” menjadi “{family}”",
       "relation": {
         "parent": "orang tua",
         "child": "anak",

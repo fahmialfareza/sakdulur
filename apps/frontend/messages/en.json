@@ -686,6 +686,7 @@
       "addRelationship": "Link {name} as {relation} of {relative}",
       "addFamily": "Create family “{family}” centered on {name}",
       "renameFamily": "Rename family to “{family}”",
+      "renameFamilyFrom": "Rename family “{from}” to “{family}”",
       "relation": {
         "parent": "parent",
         "child": "child",

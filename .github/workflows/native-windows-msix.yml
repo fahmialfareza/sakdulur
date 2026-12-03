@@ -25,6 +25,8 @@ jobs:
   build-msix:
     name: Build the Windows MSIX (${{ matrix.arch }})
     runs-on: windows-latest
+    # Secrets for this job belong in the "release" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: release
     strategy:
       fail-fast: false
       matrix:

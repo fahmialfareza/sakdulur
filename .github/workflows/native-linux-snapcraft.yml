@@ -35,6 +35,8 @@ jobs:
   build-and-publish:
     name: Build and publish the snap (${{ matrix.arch }})
     runs-on: ${{ matrix.runner }}
+    # Secrets for this job belong in the "release" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: release
     strategy:
       fail-fast: false
       matrix:

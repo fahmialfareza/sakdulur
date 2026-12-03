@@ -43,6 +43,8 @@ jobs:
   build-and-upload:
     name: Build the Android App Bundle and upload it to Play
     runs-on: ubuntu-latest
+    # Secrets for this job belong in the "release" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: release
     env:
       ANDROID_NDK_VERSION: 27.1.12297006
       BUILD_NUMBER: ${{ inputs.build_number }}

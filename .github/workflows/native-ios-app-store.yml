@@ -32,6 +32,8 @@ jobs:
   build-and-upload:
     name: Build the iOS IPA and upload it to App Store Connect
     runs-on: macos-26
+    # Secrets for this job belong in the "release" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: release
     env:
       BUILD_NUMBER: ${{ inputs.build_number }}
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
