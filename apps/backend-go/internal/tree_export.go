@@ -612,6 +612,10 @@ func exportTree(c *gin.Context) {
 		responseError(c, "Person not found in this tree", 404)
 		return
 	}
+	if errors.Is(err, errGraphTooLarge) {
+		responseError(c, "This tree has more than 5000 people and is too large to export at once", 413)
+		return
+	}
 	if err != nil {
 		abortServerError(c, err)
 		return

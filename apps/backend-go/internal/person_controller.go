@@ -20,6 +20,10 @@ func getAllPeople(c *gin.Context) {
 		return
 	}
 	people, err := repoGetAllPeople(c, access.TreeID, access.listOwnerFilter())
+	if errors.Is(err, errGraphTooLarge) {
+		responseError(c, "This tree has more than 5000 people; load it a page at a time (?limit=)", 413)
+		return
+	}
 	if err != nil {
 		abortServerError(c, err)
 		return
