@@ -2,6 +2,7 @@
 // the offline copy is different: the app's screens are on the device already, and the data the website's service
 // worker keeps is kept by React Query in IndexedDB (query-client.ts).
 import { keys } from "@/lib/api/hooks";
+import { clearConversations } from "@/lib/assistant-conversation";
 import { api } from "@/lib/api/client";
 import { clearQueries, queryClient } from "../query-client";
 
@@ -46,6 +47,7 @@ const USER_KEY = "ft-offline-user";
 
 /** Deletes everything kept on this device (sign-out, or another account signed in). */
 export async function clearOfflineData() {
+  clearConversations();
   try {
     localStorage.removeItem(USER_KEY);
     await clearQueries();

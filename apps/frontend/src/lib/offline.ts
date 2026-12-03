@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
+import { clearConversations } from "@/lib/assistant-conversation";
 
 // Read-only offline mode (public/sw.js keeps the last copy of what was opened). This module tracks whether the app
 // is offline — no network, or the data on screen came from that copy — and clears the copy on sign-out.
@@ -99,6 +100,7 @@ const USER_KEY = "ft-offline-user";
 
 /** Deletes everything kept for offline use on this device (sign-out, or another account signed in). */
 export async function clearOfflineData() {
+  clearConversations();
   try {
     localStorage.removeItem(USER_KEY);
     if (typeof caches !== "undefined") {
