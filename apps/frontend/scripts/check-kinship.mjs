@@ -111,6 +111,27 @@ for (const [id, want] of Object.entries(expected)) {
     }
   });
 }
+// Seen from someone other than Ego: [from, to, en / id / es].
+const fromOthers = [
+  ["GKid", "Cous1", ["First cousin twice removed", "Kakek (sepupu kakek/nenek)", "Tío abuelo segundo"]], // a grandparent's cousin
+  ["Cous1", "GKid", ["First cousin twice removed", "Cucu (cucu sepupu)", "Sobrina nieta segunda"]], // a cousin's grandchild
+];
+for (const [from, to, want] of fromOthers) {
+  const k = kinshipFrom(graph, from).get(to);
+  if (!k) {
+    failed++;
+    console.error(`${from} → ${to}: not related`);
+    continue;
+  }
+  const { key, values } = kinshipMessage(k, byId[to]);
+  ["en", "id", "es"].forEach((locale, i) => {
+    const got = t[locale](key, values);
+    if (got !== want[i]) {
+      failed++;
+      console.error(`${from} → ${to} (${locale}): got "${got}", want "${want[i]}"`);
+    }
+  });
+}
 // Sanity: groups, the reverse direction, and nobody outside the family.
 const check = (ok, msg) => ok || (failed++, console.error(msg));
 check(kinGroup(kin.get("Gpa")) === "ancestors" && kinGroup(kin.get("AuntH")) === "marriage" && kinGroup(kin.get("Cous2")) === "siblings", "groups");
