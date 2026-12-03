@@ -21,6 +21,11 @@
     "node": ">=18"
   },
   "pnpm": {
+    "overrides": {
+      "cross-spawn@^7": "^7.1.0",
+      "ws@^8": "^8.23.0",
+      "terser@^5": "^5.51.3"
+    },
     "onlyBuiltDependencies": [
       "@parcel/watcher",
       "@tailwindcss/oxide",
