@@ -25,6 +25,8 @@ jobs:
   reviews:
     name: Post new reviews
     runs-on: ubuntu-latest
+    # Secrets for this job belong in the "store-reviews" GitHub Environment, limited to main (docs/security/release-environments.md).
+    environment: store-reviews
 
     steps:
       - uses: actions/checkout@v4

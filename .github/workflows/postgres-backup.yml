@@ -1,6 +1,6 @@
 name: Weekly Postgres Backup
 
-# Weekly dumps every Sunday 00:00 WIB (Saturday 17:00 UTC), kept 8 weeks.
+# Weekly dumps every Sunday 00:00 WIB (Saturday 17:00 UTC), kept 8 weeks (the privacy policy's promise).
 on:
   schedule:
     - cron: "0 17 * * 6"
@@ -12,8 +12,8 @@ permissions:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    environment: backup
     env:
-      DATABASE_URL: ${{ secrets['DATABASE_URL'] }}
       R2_ACCOUNT_ID: ${{ secrets['R2_ACCOUNT_ID'] }}
       R2_BUCKET: ${{ secrets['R2_BUCKET'] }}
       # pg_dump must be the same major version as the server or newer.
@@ -39,6 +39,9 @@ jobs:
 
       - name: Create backup archive
         id: backup
+        # The production database URL is given to this step only, not to the installers above.
+        env:
+          DATABASE_URL: ${{ secrets['DATABASE_URL'] }}
         run: |
           set -euo pipefail
 
@@ -81,6 +84,8 @@ jobs:
             --only-show-errors
 
       - name: Delete expired backups
+        # Also when the dump failed, so expired copies never outlive the promise.
+        if: ${{ !cancelled() }}
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets['R2_ACCESS_KEY_ID'] }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets['R2_SECRET_ACCESS_KEY'] }}
@@ -90,19 +95,22 @@ jobs:
 
           endpoint_url="https://${R2_ACCOUNT_ID}.r2.cloudflarestorage.com"
 
+          # Deletes objects under the prefix that are $2 days old or older, so none is kept past the promise.
           prune() {
             local prefix="$1" cutoff
             cutoff="$(date -u -d "$2 days ago" +'%Y-%m-%d')"
-            aws s3 ls "s3://${R2_BUCKET}/postgres/${prefix}/" \
-              --endpoint-url "${endpoint_url}" | \
+            # `aws s3 ls` exits 1 when the prefix is empty: nothing to delete then.
+            { aws s3 ls "s3://${R2_BUCKET}/${prefix}/" --endpoint-url "${endpoint_url}" || true; } | \
             while read -r date _time _size filename; do
-              if [[ -n "${filename}" && "${date}" < "${cutoff}" ]]; then
+              if [[ -n "${filename}" && ! "${date}" > "${cutoff}" ]]; then
                 echo "Deleting old ${prefix} backup: ${filename} (${date})"
-                aws s3 rm "s3://${R2_BUCKET}/postgres/${prefix}/${filename}" \
+                aws s3 rm "s3://${R2_BUCKET}/${prefix}/${filename}" \
                   --endpoint-url "${endpoint_url}" \
                   --only-show-errors
               fi
             done
           }
 
-          prune weekly 56
+          prune postgres/weekly 56
+          # Archives from before the move to Postgres follow the same 8 weeks.
+          prune mongodb/weekly 56

@@ -1,10 +1,10 @@
 # Postgres Backup
 
-The family-tree data lives in the `family-tree` database on the Railway Postgres service. It replaced MongoDB; older MongoDB archives remain in R2 under `mongodb/weekly/` but are no longer produced.
+The family-tree data lives in the `family-tree` database on the Railway Postgres service. It replaced MongoDB; older MongoDB archives under `mongodb/weekly/` are no longer produced and are pruned with the same 8-week limit.
 
 ## Required GitHub Secrets
 
-Configure these repository secrets before enabling the workflow:
+The job runs in the `backup` GitHub Environment. Configure these secrets there (preferably with a deployment-branch rule allowing `main` only), or as repository secrets:
 
 - `DATABASE_URL`: connection string for the `family-tree` database used by `pg_dump`. GitHub Actions runs outside Railway, so use the public TCP proxy URL, not the private `*.railway.internal` one. Prefer a read-only role.
 - `R2_ACCOUNT_ID`: Cloudflare account identifier used to build the R2 S3 endpoint.
@@ -25,7 +25,7 @@ During each run the workflow:
 2. Installs AWS CLI for the R2 upload.
 3. Creates a compressed custom-format dump such as `family-tree-postgres-2026-10-25-170000.dump` and checks it with `pg_restore --list`.
 4. Uploads the dump to `s3://<R2_BUCKET>/postgres/weekly/` using the Cloudflare R2 S3-compatible endpoint.
-5. Deletes weekly dumps older than 8 weeks.
+5. Deletes Postgres and old MongoDB dumps once they are 8 weeks old, even when the new dump failed.
 
 ## Trigger A Backup Manually
 
@@ -49,8 +49,9 @@ The restore script:
 - Refuses to run unless `RESTORE_DATABASE_URL` is set.
 - Shows the target with the password masked and asks for explicit confirmation.
 - Runs `pg_restore --clean --if-exists --single-transaction`, so a failed restore leaves the target unchanged.
+- With `--revoke-sessions` (before the file path), afterwards revokes every session and voids unused emailed links, so everyone signs in again.
 
-Restore into a local or staging database first before touching production.
+Restore into a local or staging database first before touching production. For a production restore, always pass `--revoke-sessions`: the dump predates later sign-outs, password changes and member removals, which would otherwise come back. Then re-apply member removals, password resets and erasure requests made after the dump.
 
 ## Verify The Backup
 
