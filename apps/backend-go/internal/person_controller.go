@@ -125,6 +125,7 @@ func updatePerson(c *gin.Context) {
 	if !ok {
 		return
 	}
+	oldPhotoURL := p.PhotoURL
 	if photoURL != "" {
 		p.PhotoURL = photoURL
 	}
@@ -133,6 +134,9 @@ func updatePerson(c *gin.Context) {
 	if err != nil {
 		abortServerError(c, err)
 		return
+	}
+	if photoURL != "" && oldPhotoURL != "" && oldPhotoURL != photoURL {
+		deleteReplacedPhoto(currentAccess(c).TreeID, p.ID, oldPhotoURL)
 	}
 	responseSuccess(c, updated, 200)
 }

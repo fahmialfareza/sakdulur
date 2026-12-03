@@ -88,6 +88,18 @@ server-generated UUID names in `UPLOAD_DIR` and are served read-only at `/upload
 images are written and names are never user-controlled, serving them is safe for local use; production has no
 persistent disk, so it requires Cloudinary instead.
 
+Photos follow their records (`internal/photo_lifecycle.go`): a replaced photo is deleted from Cloudinary, and an
+account deletion deletes the folders of the trees it removes. Photos of people and trees deleted inside the app
+stay, like the records (kept as history). Photos orphaned before this existed can be listed and then deleted
+once, against production:
+
+```bash
+railway run ./backend -cleanup-photos          # dry run: counts and a sample of what would go
+railway run ./backend -cleanup-photos -apply   # deletes photos no person (deleted ones included) refers to
+```
+
+Only `family-tree/trees/` is scanned, and photos younger than a day are skipped.
+
 ## Soft Delete
 
 All tables (users, people, families, relationships) implement soft delete via `gorm.DeletedAt`:

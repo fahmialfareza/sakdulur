@@ -18,6 +18,8 @@ import (
 
 func main() {
 	healthcheck := flag.Bool("healthcheck", false, "request /healthz on the local server and exit 0 (healthy) or 1")
+	cleanupPhotos := flag.Bool("cleanup-photos", false, "list Cloudinary photos no person refers to, then exit (add -apply to delete them)")
+	apply := flag.Bool("apply", false, "with -cleanup-photos: delete the orphaned photos")
 	flag.Parse()
 
 	// Load .env file if present — only attempt when the file exists.
@@ -62,6 +64,16 @@ func main() {
 	// Apply pending SQL migrations (idempotent — safe to run on every startup)
 	if err := app.InitSchema(context.Background()); err != nil {
 		fatal("failed to init schema", err)
+	}
+
+	// One-off maintenance: `railway run ./backend -cleanup-photos [-apply]`.
+	if *cleanupPhotos {
+		cctx, ccancel := context.WithTimeout(context.Background(), 10*time.Minute)
+		defer ccancel()
+		if err := app.CleanupOrphanPhotos(cctx, *apply, os.Stdout); err != nil {
+			fatal("cleanup photos", err)
+		}
+		return
 	}
 
 	// initialize New Relic if configured (non-fatal)

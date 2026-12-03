@@ -192,6 +192,8 @@ func deleteAccount(ctx context.Context, userID string) error {
 	for _, id := range deletedTrees {
 		bumpTreeCache(ctx, id)
 	}
+	// Their photos go too: the privacy policy promises the trees are removed "with their content".
+	deleteTreePhotos(deletedTrees)
 	if apple.AppleClientID != nil && apple.AppleRefreshToken != nil {
 		revokeAppleToken(ctx, *apple.AppleClientID, *apple.AppleRefreshToken)
 	}
