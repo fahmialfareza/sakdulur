@@ -94,9 +94,13 @@ stay, like the records (kept as history). Photos orphaned before this existed ca
 once, against production:
 
 ```bash
-railway run ./backend -cleanup-photos          # dry run: counts and a sample of what would go
-railway run ./backend -cleanup-photos -apply   # deletes photos no person (deleted ones included) refers to
+cd apps/backend-go && go build -o /tmp/sakdulur-backend .
+railway run /tmp/sakdulur-backend -cleanup-photos          # dry run: counts and a sample of what would go
+railway run /tmp/sakdulur-backend -cleanup-photos -apply   # deletes photos no person (deleted ones included) refers to
 ```
+
+`railway run` runs it on your machine with the API service's variables, so `DATABASE_URL` must be reachable from
+there (use the public proxy URL if the service's is private).
 
 Only `family-tree/trees/` is scanned, and photos younger than a day are skipped.
 
