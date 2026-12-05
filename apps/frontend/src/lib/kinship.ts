@@ -6,14 +6,14 @@
 // - Blood relatives further away come from the nearest common ancestor over birth and adoptive links: (up, down)
 //   steps from ego and from the other person give grandparents, uncles, cousins (degree and removal) and so on.
 //   Step, foster, guardian and milk links stay direct-only, so no distant kin is invented through them.
-// - By marriage: ego's partners' relatives, ego's relatives' partners and co-parents-in-law (besan), one marriage
-//   away at most. Anyone further is left out rather than mislabelled.
+// - By marriage: ego's partners' relatives, ego's relatives' partners, co-parents-in-law (besan) and the partners of
+//   ego's partners' siblings (concuñados, biras), one marriage away at most. Anyone further is left out rather than mislabelled.
 import type { Graph, GraphPerson, ParentKind, PartnerStatus } from "./api/types";
 import { compareBirthDates, relativesOf, type SiblingKind } from "./relatives";
 
 export type Kin =
   | { type: "parent"; kind: ParentKind }
-  | { type: "ancestor"; gen: number } // 2 = grandparent
+  | { type: "ancestor"; gen: number; byMarriage?: boolean } // 2 = grandparent; byMarriage: a partner's grandparent
   | { type: "child"; kind: ParentKind }
   | { type: "descendant"; gen: number } // 2 = grandchild
   | { type: "sibling"; kind: SiblingKind; older?: boolean; side?: "father" | "mother" }
@@ -23,7 +23,8 @@ export type Kin =
   | { type: "nephew"; gen: number; byMarriage?: boolean } // 1 = nephew/niece, 2 = grandnephew
   | { type: "cousin"; degree: number; removed: number; elder?: boolean; byMarriage?: boolean } // elder: an older generation than ego
   | { type: "spouse"; status: PartnerStatus | "widowed" }
-  | { type: "parentInLaw" | "siblingInLaw" | "childInLaw" | "grandchildInLaw" | "coParentInLaw" | "relativeByMarriage" };
+  // coSiblingInLaw (concuñado, biras): the partner of a partner's sibling.
+  | { type: "parentInLaw" | "siblingInLaw" | "coSiblingInLaw" | "childInLaw" | "grandchildInLaw" | "coParentInLaw" | "relativeByMarriage" };
 
 export type KinGroup = "ancestors" | "descendants" | "siblings" | "uncles" | "nephews" | "marriage";
 export const KIN_GROUPS: KinGroup[] = ["ancestors", "descendants", "siblings", "uncles", "nephews", "marriage"];
@@ -142,7 +143,7 @@ export function kinshipFrom(graph: Graph | undefined, egoId: string): Map<string
       if (k.type === "parent") set(p._id, { type: "parentInLaw" });
       else if (k.type === "sibling") set(p._id, { type: "siblingInLaw" });
       else if (k.type === "child") set(p._id, { type: "child", kind: "step" });
-      else if (k.type === "uncle" || k.type === "nephew" || k.type === "cousin") set(p._id, { ...k, byMarriage: true });
+      else if (k.type === "ancestor" || k.type === "uncle" || k.type === "nephew" || k.type === "cousin") set(p._id, { ...k, byMarriage: true });
       else set(p._id, { type: "relativeByMarriage" });
     }
   }
@@ -165,6 +166,14 @@ export function kinshipFrom(graph: Graph | undefined, egoId: string): Map<string
     if (k.type !== "child") continue;
     for (const { id: q } of partnersOf(c)) for (const p of bloodParents.get(q) ?? []) set(p, { type: "coParentInLaw" });
   }
+
+  // 6. Co-siblings-in-law (concuñados, biras): the partners of a partner's siblings.
+  for (const { id: s } of partnersOf(egoId)) {
+    for (const p of graph.people) {
+      if (p._id === s || bloodKin(s, p._id)?.type !== "sibling") continue;
+      for (const { id: q } of partnersOf(p._id)) set(q, { type: "coSiblingInLaw" });
+    }
+  }
   return out;
 }
 
@@ -172,8 +181,7 @@ function isBlood(k: Kin) {
   return (
     ((k.type === "parent" || k.type === "child") && BLOOD.includes(k.kind)) ||
     (k.type === "sibling" && (k.kind === "full" || k.kind === "half" || k.kind === "adopted")) ||
-    ((k.type === "uncle" || k.type === "nephew" || k.type === "cousin") && !k.byMarriage) ||
-    k.type === "ancestor" ||
+    ((k.type === "ancestor" || k.type === "uncle" || k.type === "nephew" || k.type === "cousin") && !k.byMarriage) ||
     k.type === "descendant"
   );
 }
@@ -181,8 +189,9 @@ function isBlood(k: Kin) {
 export function kinGroup(k: Kin): KinGroup {
   switch (k.type) {
     case "parent":
-    case "ancestor":
       return "ancestors";
+    case "ancestor":
+      return k.byMarriage ? "marriage" : "ancestors";
     case "child":
     case "descendant":
       return "descendants";
@@ -223,6 +232,7 @@ export function kinCloseness(k: Kin): number {
       return 3;
     case "grandchildInLaw":
     case "coParentInLaw":
+    case "coSiblingInLaw":
       return 4;
     default:
       return 10;
@@ -253,6 +263,7 @@ export function kinshipMessage(k: Kin, person: Pick<GraphPerson, "gender">): { k
     case "descendant":
       values.gen = String(k.gen);
       values.greats = k.gen - 2;
+      if (k.type === "ancestor") values.marriage = k.byMarriage ? "yes" : "no";
       break;
     case "sibling":
       values.kind = k.kind;

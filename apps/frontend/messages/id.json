@@ -1000,7 +1000,7 @@
     "memberIs": "Sebagai {name} di pohon ini",
     "rel": {
       "parent": "{kind, select, adopted {{gender, select, male {Ayah angkat} female {Ibu angkat} other {Orang tua angkat}}} step {{gender, select, male {Ayah tiri} female {Ibu tiri} other {Orang tua tiri}}} foster {{gender, select, male {Ayah asuh} female {Ibu asuh} other {Orang tua asuh}}} guardian {Wali} milk {{gender, select, male {Ayah susuan} female {Ibu susuan} other {Orang tua susuan}}} other {{gender, select, male {Ayah} female {Ibu} other {Orang tua}}}}",
-      "ancestor": "{gen, select, 2 {{gender, select, male {Kakek (mbah kakung)} female {Nenek (mbah putri)} other {Kakek/nenek (mbah)}}} 3 {Buyut} 4 {Canggah} 5 {Wareng} 6 {Udheg-udheg} 7 {Gantung siwur} 8 {Gropak senthe} 9 {Debog bosok} 10 {Galih asem} other {Leluhur generasi ke-{gen}}}",
+      "ancestor": "{marriage, select, yes {{gen, select, 2 {{gender, select, male {Kakek mertua} female {Nenek mertua} other {Kakek/nenek mertua}}} 3 {Buyut mertua} other {{gen, select, 2 {{gender, select, male {Kakek (mbah kakung)} female {Nenek (mbah putri)} other {Kakek/nenek (mbah)}}} 3 {Buyut} 4 {Canggah} 5 {Wareng} 6 {Udheg-udheg} 7 {Gantung siwur} 8 {Gropak senthe} 9 {Debog bosok} 10 {Galih asem} other {Leluhur generasi ke-{gen}}} (leluhur pasangan)}}} other {{gen, select, 2 {{gender, select, male {Kakek (mbah kakung)} female {Nenek (mbah putri)} other {Kakek/nenek (mbah)}}} 3 {Buyut} 4 {Canggah} 5 {Wareng} 6 {Udheg-udheg} 7 {Gantung siwur} 8 {Gropak senthe} 9 {Debog bosok} 10 {Galih asem} other {Leluhur generasi ke-{gen}}}}}",
       "child": "{kind, select, adopted {Anak angkat} step {Anak tiri} foster {Anak asuh} guardian {Anak perwalian} milk {Anak susuan} other {Anak}}",
       "descendant": "{gen, select, 2 {Cucu} 3 {Cicit (buyut)} 4 {Piut (canggah)} 5 {Wareng} 6 {Udheg-udheg} 7 {Gantung siwur} 8 {Gropak senthe} 9 {Debog bosok} 10 {Galih asem} other {Keturunan generasi ke-{gen}}}",
       "sibling": "{kind, select, half {{side, select, father {Saudara seayah} mother {Saudara seibu} other {Saudara satu orang tua}}} step {Saudara tiri} adopted {Saudara angkat} foster {Saudara asuh} milk {Saudara sesusuan} other {{older, select, older {Kakak} younger {Adik} other {Saudara kandung}}}}",
@@ -1010,6 +1010,7 @@
       "spouse": "{status, select, divorced {{gender, select, male {Mantan suami} female {Mantan istri} other {Mantan pasangan}}} separated {{gender, select, male {Suami (pisah)} female {Istri (pisah)} other {Pasangan (pisah)}}} engaged {Tunangan} partner {Pasangan} widowed {{gender, select, male {Mendiang suami} female {Mendiang istri} other {Mendiang pasangan}}} other {{gender, select, male {Suami} female {Istri} other {Pasangan}}}}",
       "parentInLaw": "{gender, select, male {Bapak mertua} female {Ibu mertua} other {Mertua}}",
       "siblingInLaw": "Ipar",
+      "coSiblingInLaw": "Biras",
       "childInLaw": "Menantu",
       "grandchildInLaw": "Cucu menantu",
       "coParentInLaw": "Besan",
