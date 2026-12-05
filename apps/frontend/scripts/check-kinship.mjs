@@ -26,14 +26,14 @@ const { createTranslator } = await import("next-intl");
 //   Dad(m)=Step(f)  (Dad's second wife, Step's son StepKid from before)
 //        |
 //   Ego(f)=Hus(m)  Bro(m)=BroW(f)  Half(m, Dad+Step)
-//   Hus's parents HusDad, HusMom; Hus's sister HusSis
+//   Hus's parents HusDad, HusMom; Hus's grandfather HusGpa; Hus's sister HusSis; Hus's brother HusBro=HusBroW(f)
 //        |
 //   Kid(m)=KidW(f)   KidW's parents Besan1, Besan2;  Kid's son GKid; Bro's son Nephew
 const people = {
   Gg: "male", Gg2: "female", Gpa: "male", Gma: "female", Uncle2: "male", Gu2Kid: "male", Cous2: "female",
   Dad: "male", Mom: "female", Aunt: "female", AuntH: "male", Cous1: "male", Cous1Kid: "female", Lik: "male", Bul: "female",
   Step: "female", StepKid: "male", Ego: "female", Hus: "male", Bro: "male", BroW: "female", Half: "male",
-  HusDad: "male", HusMom: "female", HusSis: "female", Kid: "male", KidW: "female", Besan1: "male", Besan2: "female",
+  HusDad: "male", HusMom: "female", HusSis: "female", HusGpa: "male", HusBro: "male", HusBroW: "female", Kid: "male", KidW: "female", Besan1: "male", Besan2: "female",
   GKid: "female", Nephew: "male",
 };
 const pc = (parent, child, kind, order) => ({ parent, child, ...(kind ? { kind } : {}), ...(order ? { order } : {}) });
@@ -44,13 +44,13 @@ const graph = {
   people: Object.entries(people).map(([id, gender]) => ({ _id: id, name: id, gender, status: "alive", canEdit: true, ...(born[id] ? { birthDate: born[id] } : {}) })),
   unions: [
     ["Gg", "Gg2"], ["Gpa", "Gma"], ["Dad", "Mom", "divorced"], ["Dad", "Step"], ["Aunt", "AuntH"], ["Ego", "Hus"],
-    ["Bro", "BroW"], ["HusDad", "HusMom"], ["Kid", "KidW"], ["Besan1", "Besan2"],
+    ["Bro", "BroW"], ["HusDad", "HusMom"], ["HusBro", "HusBroW"], ["Kid", "KidW"], ["Besan1", "Besan2"],
   ].map(([a, b, status], i) => ({ _id: `u${i}`, partners: [a, b], ...(status ? { status } : {}) })),
   parentChild: [
     pc("Gg", "Gpa"), pc("Gg2", "Gpa"), pc("Gg", "Uncle2"), pc("Gg2", "Uncle2"), pc("Uncle2", "Gu2Kid"), pc("Gu2Kid", "Cous2"),
     pc("Gpa", "Dad", undefined, 2), pc("Gma", "Dad"), pc("Gpa", "Lik"), pc("Gma", "Lik"), pc("Gpa", "Bul", undefined, 3), pc("Gma", "Bul"), pc("Gpa", "Aunt"), pc("Gma", "Aunt"), pc("Aunt", "Cous1"), pc("AuntH", "Cous1"),
     pc("Cous1", "Cous1Kid"), pc("Dad", "Ego"), pc("Mom", "Ego"), pc("Dad", "Bro"), pc("Mom", "Bro"), pc("Dad", "Half"),
-    pc("Step", "Half"), pc("Step", "StepKid"), pc("HusDad", "Hus"), pc("HusMom", "Hus"), pc("HusDad", "HusSis"),
+    pc("Step", "Half"), pc("Step", "StepKid"), pc("HusDad", "Hus"), pc("HusMom", "Hus"), pc("HusDad", "HusSis"), pc("HusGpa", "HusDad"), pc("HusDad", "HusBro"), pc("HusMom", "HusBro"),
     pc("HusMom", "HusSis"), pc("Ego", "Kid"), pc("Hus", "Kid"), pc("Kid", "GKid"), pc("KidW", "GKid"),
     pc("Besan1", "KidW"), pc("Besan2", "KidW"), pc("Bro", "Nephew"), pc("BroW", "Nephew"),
   ],
@@ -80,6 +80,8 @@ const expected = {
   BroW: ["Sister-in-law", "Ipar", "Cuñada"],
   HusDad: ["Father-in-law", "Bapak mertua", "Suegro"],
   HusSis: ["Sister-in-law", "Ipar", "Cuñada"],
+  HusGpa: ["Grandfather-in-law", "Kakek mertua", "Abuelo político"], // a spouse's grandparent
+  HusBroW: ["Co-sister-in-law", "Biras", "Concuñada"], // the wife of a spouse's brother
   Kid: ["Son", "Anak", "Hijo"],
   KidW: ["Daughter-in-law", "Menantu", "Nuera"],
   GKid: ["Granddaughter", "Cucu", "Nieta"],
@@ -134,7 +136,7 @@ for (const [from, to, want] of fromOthers) {
 }
 // Sanity: groups, the reverse direction, and nobody outside the family.
 const check = (ok, msg) => ok || (failed++, console.error(msg));
-check(kinGroup(kin.get("Gpa")) === "ancestors" && kinGroup(kin.get("AuntH")) === "marriage" && kinGroup(kin.get("Cous2")) === "siblings", "groups");
+check(kinGroup(kin.get("Gpa")) === "ancestors" && kinGroup(kin.get("AuntH")) === "marriage" && kinGroup(kin.get("Cous2")) === "siblings" && kinGroup(kin.get("HusGpa")) === "marriage" && kinGroup(kin.get("HusBroW")) === "marriage", "groups");
 check(kinshipFrom(graph, "Nephew").get("Ego")?.type === "uncle", "Ego is Nephew's aunt");
 check(kinshipFrom(graph, "Cous2").get("Ego")?.type === "cousin", "cousins both ways");
 check(!kin.has("Ego"), "ego is not its own relative");
