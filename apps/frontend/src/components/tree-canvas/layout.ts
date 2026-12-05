@@ -29,7 +29,6 @@ const UNION_DROP = 26; // union dot below the cards
 export type PersonNodeData = {
   person: GraphPerson;
   focused: boolean;
-  isSelf: boolean;
   /** Kinds of this person's non-primary parents (e.g. foster), shown as a small mark on the card. */
   otherParents?: Exclude<ParentKind, "birth">[];
 };
@@ -230,7 +229,7 @@ function strictRows(
 export async function layoutGraph(
   graph: Graph,
   visible: Set<string>,
-  opts: { focusId?: string; selfId?: string; order?: ChildOrder },
+  opts: { focusId?: string; order?: ChildOrder },
 ): Promise<{ nodes: FlowNode[]; edges: Edge[] }> {
   const people = graph.people.filter((p) => visible.has(p._id));
   const unionStatus = new Map(graph.unions.map((u) => [unionId(u.partners[0], u.partners[1]), u.status]));
@@ -498,7 +497,6 @@ export async function layoutGraph(
     data: {
       person,
       focused: person._id === opts.focusId,
-      isSelf: person._id === opts.selfId,
       otherParents: otherParents.get(person._id),
     },
     width: PERSON_WIDTH,

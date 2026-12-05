@@ -23,8 +23,10 @@ import {
   Loader2,
   Maximize,
   TreePine,
+  UserRoundCheck,
   UserRoundPlus,
   Users,
+  X,
 } from "lucide-react";
 import {
   type CopyFromPerson,
@@ -97,6 +99,7 @@ import { ExportDialog } from "@/components/export/export-dialog";
 import { useDeletePerson, useFamilies, useGraph } from "@/lib/api/hooks";
 import { isBranchScope, selectBranch } from "@/lib/branch";
 import { saveFile } from "@/lib/native";
+import { useKinLabel, useKinship } from "@/lib/use-kinship";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { useOnlineRole } from "@/lib/offline";
 import {
@@ -108,7 +111,7 @@ import {
   PERSON_HEIGHT,
   PERSON_WIDTH,
 } from "./layout";
-import { CanvasActions, nodeTypes, type RelativeKind } from "./nodes";
+import { CanvasActions, CanvasKinship, nodeTypes, type RelativeKind } from "./nodes";
 import { useMacTrackpadZoom } from "./trackpad-zoom";
 
 const TRANSPARENT_PIXEL =
@@ -130,6 +133,22 @@ function subscribeChildOrder(onChange: () => void) {
 function changeChildOrder(order: ChildOrder) {
   localStorage.setItem(CHILD_ORDER_KEY, order);
   childOrderListeners.forEach((l) => l());
+}
+// The "mark yourself to see relations on the cards" hint, once closed, stays closed on this device.
+const KIN_HINT_KEY = "sakdulur:kin-hint-dismissed";
+const kinHintListeners = new Set<() => void>();
+const readKinHintDismissed = () => localStorage.getItem(KIN_HINT_KEY) === "1";
+function subscribeKinHint(onChange: () => void) {
+  kinHintListeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    kinHintListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+function dismissKinHint() {
+  localStorage.setItem(KIN_HINT_KEY, "1");
+  kinHintListeners.forEach((l) => l());
 }
 const MIN_ZOOM = 0.1;
 const MAX_ZOOM = 2;
@@ -240,6 +259,20 @@ function Canvas({ treeId }: { treeId: string }) {
   const copySources = useCopySources(treeId);
   const deletePerson = useDeletePerson(treeId);
   const deleting = graph?.people.find((p) => p._id === deleteId);
+  // Relation words on the cards, relative to the person this member marked as themselves ("This is me").
+  const mePersonId = graph?.tree.mePersonId && graph.people.some((p) => p._id === graph.tree.mePersonId) ? graph.tree.mePersonId : "";
+  const kinToMe = useKinship(graph, mePersonId);
+  const { label: kinLabel } = useKinLabel();
+  const kinship = useMemo(() => {
+    const byId = new Map(graph?.people.map((p) => [p._id, p]));
+    const labels = new Map<string, string>();
+    for (const [id, kin] of kinToMe) {
+      const person = byId.get(id);
+      if (person) labels.set(id, kinLabel(kin, person));
+    }
+    return { selfId: mePersonId, labels };
+  }, [graph, kinToMe, kinLabel, mePersonId]);
+  const kinHintDismissed = useSyncExternalStore(subscribeKinHint, readKinHintDismissed, () => true);
 
   // Read-only while offline: the toolbar, card actions and person drawer then offer no changes.
   const role = useOnlineRole(graph?.tree.role ?? "viewer");
@@ -476,6 +509,18 @@ function Canvas({ treeId }: { treeId: string }) {
   return (
     <CanvasActions.Provider value={actions}>
       <div className="relative flex min-h-[calc(100dvh-7.5rem)] flex-1 md:min-h-dvh">
+        {!mePersonId && !kinHintDismissed && !branch && graph.people.length > 1 ? (
+          // Nobody marked as "me": the cards can't say how people are related, so say how to turn that on.
+          <div className="no-print pointer-events-none fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-3 md:absolute md:bottom-6 md:z-10">
+            <div className="pointer-events-auto flex max-w-full items-center gap-2 rounded-2xl border bg-card/95 py-1.5 pl-3 pr-1.5 text-sm shadow-[var(--shadow-soft)] backdrop-blur">
+              <UserRoundCheck className="size-4 shrink-0 text-primary" aria-hidden />
+              <span className="min-w-0">{t("kinHint")}</span>
+              <Button size="icon" variant="ghost" className="size-7 shrink-0 rounded-full" onClick={dismissKinHint} aria-label={t("kinHintDismiss")}>
+                <X className="size-4" aria-hidden />
+              </Button>
+            </div>
+          </div>
+        ) : null}
         {branch && branchName ? (
           // Phones: just above the bottom tabs (the canvas runs on under them, most on iPhones with a home bar).
           <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-20 flex justify-center px-3 md:absolute md:bottom-6 md:z-10">
@@ -531,36 +576,38 @@ function Canvas({ treeId }: { treeId: string }) {
           // Its own inline height: 100% doesn't resolve against a parent that only has a min-height in WebKitGTK
           // (the Linux app), which drew the canvas 0px tall; an absolutely placed box gives it a definite one.
           <div className="absolute inset-0">
-            <ReactFlow
-              nodes={nodes}
-              edges={edges}
-              nodeTypes={nodeTypes}
-              nodesDraggable={false}
-              nodesConnectable={false}
-              edgesFocusable={false}
-              elementsSelectable
-              minZoom={MIN_ZOOM}
-              maxZoom={MAX_ZOOM}
-              proOptions={{ hideAttribution: true }}
-              onNodeClick={(_, node) => node.type === "person" && undefined}
-              onPaneClick={dismissToolbar}
-              aria-label={t("canvasLabel", { name: graph.tree.name })}
-            >
-              <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
-              <Controls
-                showInteractive={false}
-                position="bottom-right"
-                className="no-print"
-              />
-              {wide ? (
-                <MiniMap
-                  pannable
-                  zoomable
-                  className="no-print !rounded-lg !border"
-                  nodeStrokeWidth={2}
+            <CanvasKinship.Provider value={kinship}>
+              <ReactFlow
+                nodes={nodes}
+                edges={edges}
+                nodeTypes={nodeTypes}
+                nodesDraggable={false}
+                nodesConnectable={false}
+                edgesFocusable={false}
+                elementsSelectable
+                minZoom={MIN_ZOOM}
+                maxZoom={MAX_ZOOM}
+                proOptions={{ hideAttribution: true }}
+                onNodeClick={(_, node) => node.type === "person" && undefined}
+                onPaneClick={dismissToolbar}
+                aria-label={t("canvasLabel", { name: graph.tree.name })}
+              >
+                <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} />
+                <Controls
+                  showInteractive={false}
+                  position="bottom-right"
+                  className="no-print"
                 />
-              ) : null}
-            </ReactFlow>
+                {wide ? (
+                  <MiniMap
+                    pannable
+                    zoomable
+                    className="no-print !rounded-lg !border"
+                    nodeStrokeWidth={2}
+                  />
+                ) : null}
+              </ReactFlow>
+            </CanvasKinship.Provider>
           </div>
         )}
 

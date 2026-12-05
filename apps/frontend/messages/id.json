@@ -148,6 +148,8 @@
     "addChild": "Tambah anak",
     "openPerson": "Buka {name}",
     "you": "Anda",
+    "kinHint": "Buka kartu Anda sendiri dan ketuk “Ini saya” untuk melihat hubungan setiap orang dengan Anda.",
+    "kinHintDismiss": "Sembunyikan",
     "deceased": "Sudah meninggal",
     "depth": "Jangkauan tampilan",
     "depthAll": "Semua",

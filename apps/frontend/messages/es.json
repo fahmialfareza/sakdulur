@@ -148,6 +148,8 @@
     "addChild": "Agregar hijo o hija",
     "openPerson": "Abrir a {name}",
     "you": "Tú",
+    "kinHint": "Abre tu propia ficha y pulsa «Soy yo» para ver tu parentesco con cada persona.",
+    "kinHintDismiss": "Ocultar",
     "deceased": "Fallecido/a",
     "depth": "Hasta dónde mostrar",
     "depthAll": "Todos",

@@ -148,6 +148,8 @@
     "addChild": "Add child",
     "openPerson": "Open {name}",
     "you": "You",
+    "kinHint": "Open your own card and tap “This is me” to see how everyone is related to you.",
+    "kinHintDismiss": "Hide",
     "deceased": "Deceased",
     "depth": "How far to show",
     "depthAll": "Everyone",

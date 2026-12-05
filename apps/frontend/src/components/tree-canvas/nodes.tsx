@@ -40,6 +40,16 @@ export const CanvasActions = createContext<{
   canCopyOut: false,
 });
 
+/**
+ * How each person is related to the viewer ("Soy yo" / "This is me"), for the cards: selfId is the viewer's own
+ * person ("" when they haven't marked one) and labels maps person id -> relation ("Abuela política"). A context
+ * rather than node data, so marking yourself or switching language doesn't lay the tree out again.
+ */
+export const CanvasKinship = createContext<{ selfId: string; labels: ReadonlyMap<string, string> }>({
+  selfId: "",
+  labels: new Map(),
+});
+
 const accent = {
   male: "before:bg-node-male",
   female: "before:bg-node-female",
@@ -67,9 +77,13 @@ export const PersonNode = memo(function PersonNode({ data, selected }: NodeProps
   const t = useTranslations("canvas");
   const tl = useTranslations("links");
   const { open, copyOut, canCopyOut } = useContext(CanvasActions);
+  const kinship = useContext(CanvasKinship);
   const p = data.person;
   const deceased = p.status === "deceased";
   const span = lifeSpan(p.birthDate, p.deathDate);
+  const second = span || (p.nickname ? p.name : "");
+  const relation = kinship.labels.get(p._id);
+  const isSelf = p._id === kinship.selfId;
   const actions = usePersonActions(p._id, p.canEdit);
 
   // The toolbar shows while the card or the toolbar itself is hovered or focused; a short delay lets the
@@ -139,7 +153,7 @@ export const PersonNode = memo(function PersonNode({ data, selected }: NodeProps
           <button
             type="button"
             onClick={() => open(p._id)}
-            aria-label={t("openPerson", { name: p.name })}
+            aria-label={relation ? `${t("openPerson", { name: p.name })}, ${relation}` : t("openPerson", { name: p.name })}
             {...hoverProps}
             className={cn(
               "relative flex h-[72px] w-[208px] items-center gap-3 overflow-hidden rounded-xl border bg-card pl-4 pr-3 text-left shadow-[var(--shadow-soft)] transition-shadow",
@@ -155,9 +169,14 @@ export const PersonNode = memo(function PersonNode({ data, selected }: NodeProps
               <span className="block truncate text-sm font-semibold" title={p.name}>
                 {p.nickname || p.name}
               </span>
-              <span className="block truncate text-xs text-muted-foreground">{span || (p.nickname ? p.name : "\u00a0")}</span>
+              {second || !relation ? <span className="block truncate text-xs text-muted-foreground">{second || "\u00a0"}</span> : null}
+              {relation ? (
+                <span className="block truncate text-[11px] font-medium leading-4 text-primary" title={relation}>
+                  {relation}
+                </span>
+              ) : null}
             </span>
-            {data.isSelf ? (
+            {isSelf ? (
               <Badge variant="secondary" className="absolute right-1.5 top-1.5 h-5 px-1.5 text-[10px]">
                 {t("you")}
               </Badge>
