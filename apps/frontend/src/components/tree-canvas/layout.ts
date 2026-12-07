@@ -19,6 +19,9 @@ import { sortChildren } from "@/lib/relatives";
 // Siblings stand left to right in birth order: an order set by hand ("anak ke-") first, else birth date. ELK
 // may swap siblings to save a crossing (an in-law family pulling one of them aside); when it does, the siblings
 // are put back in order within the places they took and ELK runs again with that order kept.
+//
+// Last, each family is centered under its parents (and each couple over its children) without changing anyone's
+// order in their row: see centerFamilies.
 
 export const PERSON_WIDTH = 208;
 export const PERSON_HEIGHT = 72;
@@ -224,6 +227,144 @@ function strictRows(
     if (a !== undefined && c !== undefined && a > c) blocks.set(b, [members[1], members[0]]);
   }
   return out;
+}
+
+const BLOCK_GAP = 36; // between blocks in a row (ELK's elk.spacing.nodeNode)
+const COMPONENT_GAP = 84; // between unrelated families side by side (elk.spacing.componentComponent)
+// Up-and-down sweeps: small trees settle in a few, deep ones take more (each sweep moves a generation's change one
+// step further); it stops as soon as nothing moves. Cousins who married can keep it from ever settling.
+const SWEEPS = 40;
+const MAX_WIDEN = 1.3; // how much wider than ELK's layout centering may make the tree
+
+/**
+ * Centers each family under its parents and each couple over its children, keeping ELK's left-to-right order in
+ * every row (so no new crossings, and birth order stays). ELK's node placement keeps lines short but leaves
+ * sibling groups to one side of their parents' dot.
+ *
+ * Each row is placed by isotonic regression (pool adjacent violators): every block aims at a target x, the order
+ * is fixed and blocks keep at least BLOCK_GAP apart; blocks that would overlap are pooled and placed at the mean of
+ * their targets. Sweeps alternate going up (each couple over the middle of its children, which spreads couples
+ * apart to make room for big families) and going down (each sibling group slides, spacing kept, until its middle
+ * is under its parents), until nothing moves. Moves `laid` blocks' x in place.
+ */
+function centerFamilies(
+  laid: ElkNode[],
+  g: {
+    blocks: Map<string, string[]>;
+    blockOf: Map<string, string>;
+    children: string[];
+    primaryParents: Map<string, string[]>;
+    dotOf: Map<string, { dx: number; drop: number }>;
+    sameComponent: (a: string, b: string) => boolean;
+  },
+) {
+  const { blocks, blockOf, children, primaryParents, dotOf, sameComponent } = g;
+  if (laid.length < 2) return;
+  const slot = (i: number) => i * (PERSON_WIDTH + PARTNER_GAP);
+  const widthOf = (b: string) => slot(blocks.get(b)!.length - 1) + PERSON_WIDTH;
+  const x = new Map(laid.map((b) => [b.id, b.x ?? 0]));
+  const minBefore = Math.min(...x.values());
+
+  // Where a family hangs from, inside its parents' block: the couple's dot, else the one parent's card center.
+  const anchorIn = (parents: string[]) => {
+    const pb = blockOf.get(parents[0])!;
+    const uid = parents.length === 2 ? unionId(parents[0], parents[1]) : "";
+    const dot = uid && dotOf.get(uid);
+    return { pb, dx: dot ? dot.dx : slot(blocks.get(pb)!.indexOf(parents[0])) + PERSON_WIDTH / 2 };
+  };
+  const centerIn = (b: string, m: string) => slot(blocks.get(b)!.indexOf(m)) + PERSON_WIDTH / 2;
+  // Down: each member with parents in another block, under their parents' anchor.
+  const down = new Map<string, { child: string; parents: string[] }[]>(); // child's block -> members with parents
+  const familiesOf = new Map<string, Map<string, string[]>>(); // parents' block -> family key -> children
+  for (const child of children) {
+    const parents = primaryParents.get(child)!;
+    const cb = blockOf.get(child)!;
+    const { pb } = anchorIn(parents);
+    if (cb === pb) continue;
+    down.set(cb, [...(down.get(cb) ?? []), { child, parents }]);
+    const fams = familiesOf.get(pb) ?? new Map<string, string[]>();
+    fams.set(parents.join("+"), [...(fams.get(parents.join("+")) ?? []), child]);
+    familiesOf.set(pb, fams);
+  }
+  // A couple who are both someone's children (cousins who married) is pulled two ways: it stays where ELK put it
+  // and both families center around it, rather than dragging each other (and the tree) apart.
+  const torn = new Set([...down].filter(([, list]) => new Set(list.map((l) => l.parents.join("+"))).size > 1).map(([b]) => b));
+  // The middle of a family's children as they stand now.
+  const middleOf = (kids: string[]) => {
+    const centers = kids.map((c) => x.get(blockOf.get(c)!)! + centerIn(blockOf.get(c)!, c));
+    return (Math.min(...centers) + Math.max(...centers)) / 2;
+  };
+  // Down: the whole sibling group slides (keeping its spacing) until its middle is under the parents' anchor.
+  const downTarget = (b: string) => {
+    const list = down.get(b);
+    if (!list || torn.has(b)) return undefined;
+    const ts = list.map(({ parents }) => {
+      const { pb, dx } = anchorIn(parents);
+      return x.get(b)! + x.get(pb)! + dx - middleOf(familiesOf.get(pb)!.get(parents.join("+"))!);
+    });
+    return ts.reduce((a, c) => a + c, 0) / ts.length;
+  };
+  // Up: each couple's anchor over the middle of their children's span.
+  const upTarget = (b: string) => {
+    const fams = familiesOf.get(b);
+    if (!fams) return undefined;
+    const ts = [...fams.values()].map((kids) => middleOf(kids) - anchorIn(primaryParents.get(kids[0])!).dx);
+    return ts.reduce((a, c) => a + c, 0) / ts.length;
+  };
+
+  const rowsByY = new Map<number, string[]>();
+  for (const b of laid) {
+    const y = Math.round(b.y ?? 0);
+    rowsByY.set(y, [...(rowsByY.get(y) ?? []), b.id]);
+  }
+  const rows = [...rowsByY].sort(([a], [b]) => a - b).map(([, r]) => r.sort((a, b) => x.get(a)! - x.get(b)!));
+
+  // One row: x as close to the targets as the fixed order and the gaps allow.
+  const placeRow = (row: string[], target: (b: string) => number) => {
+    // Offsets turn "x[i+1] >= x[i] + width + gap" into "y nondecreasing" for y = x - offset.
+    const offset: number[] = [];
+    let o = 0;
+    row.forEach((b, i) => {
+      offset.push(o);
+      if (i < row.length - 1) o += widthOf(b) + (sameComponent(b, row[i + 1]) ? BLOCK_GAP : COMPONENT_GAP);
+    });
+    const pools: { sum: number; n: number; from: number }[] = [];
+    row.forEach((b, i) => {
+      pools.push({ sum: target(b) - offset[i], n: 1, from: i });
+      while (pools.length > 1 && pools[pools.length - 2].sum / pools[pools.length - 2].n >= pools[pools.length - 1].sum / pools[pools.length - 1].n) {
+        const last = pools.pop()!;
+        const prev = pools[pools.length - 1];
+        prev.sum += last.sum;
+        prev.n += last.n;
+      }
+    });
+    pools.forEach((p, k) => {
+      const end = k + 1 < pools.length ? pools[k + 1].from : row.length;
+      for (let i = p.from; i < end; i++) x.set(row[i], p.sum / p.n + offset[i]);
+    });
+  };
+  // Up: parents over their children (the rest stay put); down: families slide under their parents.
+  const sweepUp = () => [...rows].reverse().forEach((row) => placeRow(row, (b) => upTarget(b) ?? x.get(b)!));
+  const sweepDown = () => rows.forEach((row) => placeRow(row, (b) => downTarget(b) ?? x.get(b)!));
+  const spanOf = () => {
+    const xs = [...x];
+    return Math.max(...xs.map(([b, v]) => v + widthOf(b))) - Math.min(...xs.map(([, v]) => v));
+  };
+  // Centering needs room, but not at any price: a sweep that makes the tree much wider than ELK's is undone.
+  const budget = spanOf() * MAX_WIDEN + PERSON_WIDTH;
+  for (let i = 0; i < SWEEPS; i++) {
+    const before = new Map(x);
+    sweepUp();
+    sweepDown();
+    if (spanOf() > budget) {
+      for (const [b, v] of before) x.set(b, v);
+      break;
+    }
+    if ([...x].every(([b, v]) => Math.abs(v - before.get(b)!) < 0.5)) break;
+  }
+
+  const shift = minBefore - Math.min(...x.values());
+  for (const b of laid) b.x = x.get(b.id)! + shift;
 }
 
 export async function layoutGraph(
@@ -484,6 +625,15 @@ export async function layoutGraph(
       break;
     }
   }
+
+  centerFamilies(result.children ?? [], {
+    blocks,
+    blockOf,
+    children,
+    primaryParents,
+    dotOf,
+    sameComponent: (a, b) => find(a) === find(b),
+  });
 
   // People inside their block, in chain order.
   const pos = new Map<string, { x: number; y: number }>();
