@@ -1,0 +1,24 @@
+[package]
+name = "tauri-plugin-ota"
+version = "0.1.0"
+edition = "2021"
+description = "Over-the-air updates of a Tauri app's bundled web files, from our self-hosted OTA server"
+license = "UNLICENSED"
+publish = false
+links = "tauri-plugin-ota"
+
+[dependencies]
+tauri = { version = "2.8", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+rsa = { version = "0.10", default-features = false, features = ["std", "encoding", "pkcs1v15"] }
+base64 = "0.22"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+log = "0.4"
+
+[build-dependencies]
+tauri-plugin = { version = "2", features = ["build"] }
+
+[dev-dependencies]
+tempfile = "3"

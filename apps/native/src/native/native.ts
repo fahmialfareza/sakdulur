@@ -63,3 +63,11 @@ export async function signInWithAppleNative() {
   const name = [response.givenName, response.familyName].filter(Boolean).join(" ");
   await sessionRequest("apple", { identityToken: response.identityToken, authorizationCode: response.authorizationCode, nonce, name });
 }
+
+/**
+ * OTA (tauri-plugin-ota): this frontend started, so keep it. An OTA frontend
+ * that never gets here is rolled back on the next launch. No-op outside the app.
+ */
+export function confirmOtaUpdate() {
+  tauriInternals()?.invoke("plugin:ota|ready").catch(() => {});
+}

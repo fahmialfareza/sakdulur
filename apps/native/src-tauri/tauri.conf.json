@@ -55,6 +55,11 @@
     }
   },
   "plugins": {
+    "ota": {
+      "url": "https://ota.sakdulur.com/app/manifest",
+      "channel": "production",
+      "publicKey": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhWijH3fzIf46gAzpdfqZ\naorP1gaWZWgGo6Lyjru35tIXagYWqjxxQhWkLJCAOamvzS92GJLReisw75veiZDf\n/WduuI6PDLBb31Tk7Mn1qavgmKTLugAglCPo+Wv/5HbYXSt0e1Y5t9HQb5KaStwP\n9+YCN9g3gmcwJFZIcIpkABy7zqCoQ7a4dI7yW37JI0Pqohg+8utnqizvxIJ7fC+K\nlo7InQLLIa5GKhT9L2gXB7NeQkFKcGbAFtB/Y+N7kgmY8mv6V4s/w9yjsyPdw1x9\n3V6+nbLhan/MEQDJrg8icOTj0t8ebQE3blUYChter+Cy+I0T1iDhEOIeEAbr2vTm\nhwIDAQAB\n-----END PUBLIC KEY-----"
+    },
     "deep-link": {
       "mobile": [
         {

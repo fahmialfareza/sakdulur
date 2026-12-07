@@ -172,3 +172,25 @@ Google Play "Data safety", collected (none shared), required for the app to work
 `pnpm icons` regenerates every icon from `app-icon.png` and then strips the alpha channel from the iOS icons
 (`scripts/ios-icons-opaque.swift`); App Store rejects icons with one, and the iOS workflow checks it. It also rewrites
 `icons/icon.icns` with identical images; discard that change if the images didn't change.
+
+## OTA updates (frontend only)
+
+Store builds include `tauri-plugin-ota` (`src-tauri/vendor/tauri-plugin-ota`, copied from `my-code/ota-server`). It
+downloads newer frontend files from `ota.sakdulur.com` in the background and switches to them silently on the next
+launch, on every platform. Rust code, plugins, capabilities and `tauri.conf.json` changes still need a store release.
+
+```bash
+pnpm ota:production --runtime 1.0.1   # build the frontend, sign, publish
+pnpm ota:preview --runtime 1.0.1
+```
+
+- `--runtime` must be the version of the store builds the update is for (derived from the build number, e.g. build
+  101 = 1.0.1). Updates only reach builds of that exact version.
+- Build with production settings (`.env.production` with the same values CI uses). `ota publish` refuses a build that
+  points at localhost or a private IP.
+- Updates are signed with `~/.config/sakdulur/ota-keys/private-key.pem` (release Mac only; keep a copy in the password
+  manager). The public key is `plugins.ota.publicKey` in `tauri.conf.json`.
+- `src/main.tsx` confirms the frontend after the first render (`confirmOtaUpdate`); an update that never gets there is
+  rolled back on the next launch.
+- History and rollback: `ota list --channel production`, `ota rollback --channel production --platform ios --runtime 1.0.1`.
+

@@ -3,5 +3,5 @@
   "identifier": "default",
   "description": "The bundled app (apps/native): Tauri's core, and the sakdulur plugin's commands (Sign in with Apple, in-app browser sign-in, saving files on phones). Everything else native is done in Rust (src/lib.rs).",
   "windows": ["main"],
-  "permissions": ["core:default", "sakdulur:allow-apple-authorize", "sakdulur:allow-save-file", "sakdulur:allow-web-auth"]
+  "permissions": ["core:default", "sakdulur:allow-apple-authorize", "sakdulur:allow-save-file", "sakdulur:allow-web-auth", "ota:default"]
 }

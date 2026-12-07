@@ -18,7 +18,9 @@
     "desktop:build:dev-signed": "tauri build --bundles app --config src-tauri/tauri.mac-development.conf.json",
     "ios:device": "scripts/ios-device.sh",
     "store:reviews": "node scripts/store-reviews.mjs",
-    "release:version": "node ./scripts/set-release-version.mjs"
+    "release:version": "node ./scripts/set-release-version.mjs",
+    "ota:preview": "pnpm build && ota publish --channel preview",
+    "ota:production": "pnpm build && ota publish --channel production"
   },
   "devDependencies": {
     "@sentry/vite-plugin": "^11.20.0",

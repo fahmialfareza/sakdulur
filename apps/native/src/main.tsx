@@ -8,6 +8,7 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
 import { useDownloadToasts } from "@/components/native/download-toasts";
+import { confirmOtaUpdate } from "./native/native";
 import { Providers } from "@/components/providers/providers";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -106,3 +107,6 @@ createRoot(document.getElementById("root")!).render(
     </PersistQueryClientProvider>
   </StrictMode>,
 );
+
+// After the first render: keep this frontend if it came as an OTA update.
+window.setTimeout(confirmOtaUpdate, 1000);

@@ -235,6 +235,11 @@ mod snap_instance {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // OTA: serve the newest downloaded frontend in place of the bundled one
+    // (falls back to the bundled files). Updates apply silently next launch.
+    let mut context = tauri::generate_context!();
+    let ota = tauri_plugin_ota::wrap(&mut context);
+
     #[cfg(target_os = "linux")]
     let snap_listener = if snap_instance::in_snap() { snap_instance::claim() } else { None };
     #[cfg_attr(mobile, allow(unused_mut))]
@@ -254,6 +259,7 @@ pub fn run() {
         }));
     }
     builder
+        .plugin(tauri_plugin_ota::init(ota))
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_sakdulur::init())
         // Used from Rust only. Its default page script intercepts link clicks and asks the plugin from the page,
@@ -394,7 +400,7 @@ pub fn run() {
             let _ = window.set_focus();
             Ok(())
         })
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("error while running Sakdulur");
 }
 

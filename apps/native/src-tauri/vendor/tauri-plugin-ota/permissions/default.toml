@@ -1,0 +1,5 @@
+"$schema" = "schemas/schema.json"
+
+[default]
+description = "Lets the app confirm that an OTA update started fine (`ready`) and read which update is running (`current`)."
+permissions = ["allow-ready", "allow-current"]
