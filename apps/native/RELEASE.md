@@ -1,7 +1,7 @@
 # Releasing the Sakdulur apps
 
-Store builds run on GitHub Actions (GitHub-hosted runners, free for this public repo), one workflow per store,
-started from your terminal. Like Malanghub, a release goes to testers first: iPhone and Mac builds land in
+Store builds run on GitHub Actions, one workflow per store, started from your terminal. Android, Windows and Linux
+run on GitHub-hosted runners; iPhone and Mac run on this Mac by default (see [Self-hosted Mac runner](#self-hosted-mac-runner)). Like Malanghub, a release goes to testers first: iPhone and Mac builds land in
 **TestFlight**, Android builds in Play's **Internal testing**. Promote a tested build to the stores from App Store
 Connect and Play Console.
 
@@ -34,6 +34,7 @@ SAKDULUR_RELEASE_REF=main pnpm release ios 101          # branch to build (defau
 SAKDULUR_ANDROID_TRACK=alpha pnpm release android 101           # Closed testing instead of Internal testing
 SAKDULUR_IOS_EXPORT_METHOD=release-testing pnpm release ios 101   # IPA artifact only, no upload
 SAKDULUR_SNAP_CHANNEL=edge pnpm release linux 101
+SAKDULUR_MACOS_RUNNER=github pnpm release ios 101     # iPhone/Mac job on a GitHub-hosted Mac, not this one
 ```
 
 Release notes (Play) come from `fastlane/metadata/android/<locale>/changelogs/<build>.txt`, falling back to
@@ -41,6 +42,50 @@ Release notes (Play) come from `fastlane/metadata/android/<locale>/changelogs/<b
 `es-419` and `es-ES` (the two Spanish ones are identical). App Store What's New reuses them (`es-419` → `es-MX`). Android goes to Internal testing and is rolled out to its testers at once. While the app is still a draft in Play
 Console (nothing rolled out on any track yet), Play only accepts draft releases: use
 `SAKDULUR_ANDROID_STATUS=draft` and roll it out in Play Console.
+
+## Self-hosted Mac runner
+
+`native-ios-app-store.yml` and `native-macos-app-store.yml` have a `macos_runner` input: `self-hosted` (default; the
+release Mac, runner labels `self-hosted` + `release-mac`) or `github` (`macos-26`). Self-hosted jobs don't use
+Actions minutes (GitHub-hosted Macs count about ten times Linux). For `ios` and `macos`, `pnpm release`:
+
+1. starts the runner in `/Volumes/Reza PM9A1/actions-runner/sakdulur` (or `SAKDULUR_RUNNER_DIR`) if it isn't running
+   (log path printed),
+2. dispatches the workflow with `macos_runner=self-hosted`,
+3. follows the run with `gh run watch` until it ends,
+4. stops the runner again, also on Ctrl+C (unless another iPhone/Mac release run still needs it).
+
+Keep the Terminal open until it finishes. The runner runs from Terminal, not as a launchd service: it lives on the
+external SSD, which macOS doesn't let background services read. For a run started from the workflow's "Run workflow"
+form, start it by hand (`cd` into the folder, `./run.sh`, Ctrl+C when done).
+
+What the jobs do to this Mac, and undo in an `always()` cleanup step:
+
+- Certificates go into a temporary keychain (random password) in the job's temp folder, added in front of the
+  keychain list and removed afterwards; the default keychain and the login keychain aren't changed. Signing uses
+  that keychain's certificate by its SHA-1, because the login keychain holds other "Apple Distribution" copies.
+- Xcode is picked per job with `DEVELOPER_DIR` (no `sudo xcode-select`): the one `xcode-select -p` points to, or the
+  newest `/Applications/Xcode*.app`. iOS needs the iOS 26 SDK or newer.
+- The iOS profile is copied into `~/Library/Developer/Xcode/UserData/Provisioning Profiles` and
+  `~/Library/MobileDevice/Provisioning Profiles` only where it isn't already; only those copies are removed.
+- The App Store Connect key is written to `~/.appstoreconnect/private_keys` only if it isn't there; only a key the
+  run wrote is removed.
+- No caches (pnpm, Rust) are restored or saved on this Mac. `dtolnay/rust-toolchain` installs the `stable` toolchain
+  and targets with rustup and makes `stable` the default.
+
+Setup (once): download `actions-runner-osx-arm64-*.tar.gz` from <https://github.com/actions/runner/releases> (check
+its SHA-256), extract it into `/Volumes/Reza PM9A1/actions-runner/sakdulur`, and register it (repository admin):
+
+```bash
+TOKEN=$(gh api -X POST repos/fahmialfareza/sakdulur/actions/runners/registration-token -q .token)
+./config.sh --unattended --url https://github.com/fahmialfareza/sakdulur \
+  --token "$TOKEN" --name <mac-name> --labels release-mac --work _work
+ln -sfn "$PWD/_work" ~/.sakdulur-runner-work
+```
+
+Then set `"workFolder"` in the runner's `.runner` file to `/Users/<you>/.sakdulur-runner-work`: the runner doesn't
+quote the work folder path, so a space (`Reza PM9A1`) breaks every `run:` step. This is also why the workflows keep
+`actions/checkout@v4`. The Mac needs Xcode (with the iOS 26 SDK or newer); the jobs install Node, pnpm and Rust.
 
 ## When a store approves the app
 
@@ -79,7 +124,7 @@ Apple (App Store and Mac App Store):
 | --- | --- |
 | `APPLE_TEAM_ID` | `7FCMB3QMK7` |
 | `APPLE_DISTRIBUTION_CERTIFICATE_BASE64` / `_PASSWORD` | "Apple Distribution: Fahmi Alfareza" exported from Keychain as `.p12` |
-| `APPLE_KEYCHAIN_PASSWORD` | any strong value (temporary CI keychain) |
+| `APPLE_KEYCHAIN_PASSWORD` | any strong value; only `verify-release-secrets.yml` uses it (the release jobs make a random one) |
 | `IOS_PROVISIONING_PROFILE_BASE64` | iOS **App Store** profile for `com.fahmialfareza.sakdulur` (`.mobileprovision`) |
 | `MACOS_PROVISIONING_PROFILE_BASE64` | **Mac App Store** profile for `com.fahmialfareza.sakdulur` (`.provisionprofile`) |
 | `MACOS_APP_SIGNING_IDENTITY` | `Apple Distribution: Fahmi Alfareza (7FCMB3QMK7)` |
