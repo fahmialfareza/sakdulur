@@ -145,6 +145,10 @@ function stopRunner() {
     process.kill(-runner.pid, "SIGINT");
   } catch {}
   runner = null;
+  // Wait until it has really exited: a release started right after this one
+  // must not see a runner that is still shutting down and skip starting its own
+  // (the iOS job then stays queued with no runner).
+  for (let i = 0; i < 120 && isRunnerRunning(); i++) spawnSync("sleep", ["0.5"]);
   console.log("Stopped the Mac runner.");
 }
 
