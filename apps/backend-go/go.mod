@@ -1,6 +1,6 @@
 module github.com/fahmialfareza/family-tree/backend
 
-go 1.26.10
+go 1.27.0
 
 require (
 	github.com/cloudinary/cloudinary-go/v2 v2.16.1
