@@ -31,7 +31,7 @@ jobs:
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24.11.0
+          node-version: "lts/*"
 
       # Recrawl only once this commit is live: wait for its run of the Deploy frontend workflow.
       - name: Wait for the deploy
