@@ -3,17 +3,7 @@
 import { ArrowUpRight, Coffee, Globe } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { SUPPORT_PAYPAL_URL, SUPPORT_SAWERIA_URL } from "@/lib/brand";
-import { useNativePlatform } from "@/lib/native";
 import { cn } from "@/lib/utils";
-
-/**
- * Apple's App Store builds don't link to donations (guideline 3.1.1 asks for in-app purchase there), so the
- * "Support Sakdulur" entries stay hidden in the iPhone, iPad and Mac apps. The website shows them everywhere.
- */
-export function useShowSupport() {
-  const platform = useNativePlatform();
-  return platform !== "ios" && platform !== "macos";
-}
 
 /** The two ways to donate. Indonesian puts Saweria first, other languages PayPal. */
 export function SupportOptions({ className }: { className?: string }) {

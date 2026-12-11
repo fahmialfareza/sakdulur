@@ -4,7 +4,6 @@ import { ChevronsUpDown, Heart, LayoutDashboard, Lightbulb, LogOut, UserRound } 
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LocaleRadio, ThemeRadio } from "@/components/common/preferences";
-import { useShowSupport } from "@/components/common/support-options";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -42,7 +41,6 @@ export function UserMenu({
   const t = useTranslations("shell");
   const tp = useTranslations("prefs");
   const suggestHref = useSuggestLink();
-  const showSupport = useShowSupport() && !!onSupport;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -79,8 +77,8 @@ export function UserMenu({
             </Link>
           </DropdownMenuItem>
         ) : null}
-        {showSupport ? (
-          <DropdownMenuItem onSelect={() => onSupport?.()}>
+        {onSupport ? (
+          <DropdownMenuItem onSelect={onSupport}>
             <Heart className="size-4" aria-hidden /> {t("support")}
           </DropdownMenuItem>
         ) : null}
