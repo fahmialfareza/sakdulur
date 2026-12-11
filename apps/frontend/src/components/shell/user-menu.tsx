@@ -1,9 +1,10 @@
 "use client";
 
-import { ChevronsUpDown, LayoutDashboard, Lightbulb, LogOut, UserRound } from "lucide-react";
+import { ChevronsUpDown, Heart, LayoutDashboard, Lightbulb, LogOut, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { LocaleRadio, ThemeRadio } from "@/components/common/preferences";
+import { useShowSupport } from "@/components/common/support-options";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -26,10 +27,22 @@ export async function signOut() {
   window.location.assign("/auth/login");
 }
 
-export function UserMenu({ user, compact, className }: { user: User; compact?: boolean; className?: string }) {
+export function UserMenu({
+  user,
+  compact,
+  className,
+  onSupport,
+}: {
+  user: User;
+  compact?: boolean;
+  className?: string;
+  /** Opens the "Support Sakdulur" dialog, which the shell owns so it outlives this menu. */
+  onSupport?: () => void;
+}) {
   const t = useTranslations("shell");
   const tp = useTranslations("prefs");
   const suggestHref = useSuggestLink();
+  const showSupport = useShowSupport() && !!onSupport;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -64,6 +77,11 @@ export function UserMenu({ user, compact, className }: { user: User; compact?: b
             <Link href="/admin">
               <LayoutDashboard className="size-4" aria-hidden /> {t("admin")}
             </Link>
+          </DropdownMenuItem>
+        ) : null}
+        {showSupport ? (
+          <DropdownMenuItem onSelect={() => onSupport?.()}>
+            <Heart className="size-4" aria-hidden /> {t("support")}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem asChild>

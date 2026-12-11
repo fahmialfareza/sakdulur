@@ -43,7 +43,7 @@ const REFRESH_MAX_AGE = 30 * 24 * 60 * 60;
 const CLEAR_OFFLINE_DATA = '"storage"';
 
 // Public pages, prerendered per language (src/middleware.ts PUBLIC_PAGES).
-const PUBLIC_PAGES = new Set(["/", "/download", "/privacy", "/terms", "/guides", ...GUIDE_SLUGS.map((s) => `/guides/${s}`)]);
+const PUBLIC_PAGES = new Set(["/", "/download", "/privacy", "/terms", "/support", "/guides", ...GUIDE_SLUGS.map((s) => `/guides/${s}`)]);
 // The app's pages (apps/native src/main.tsx); /app and /admin need a session.
 const APP_PREFIXES = ["/app", "/admin", "/auth", "/invite", "/welcome"];
 const APP_SHELL = "/app-shell/";

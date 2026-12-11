@@ -132,7 +132,9 @@
     "admin": "Admin",
     "suggest": "Suggest a feature",
     "suggestHint": "Send your idea on WhatsApp",
-    "suggestMessage": "Hi! I'd like to suggest a feature for Sakdulur: "
+    "suggestMessage": "Hi! I'd like to suggest a feature for Sakdulur: ",
+    "support": "Support Sakdulur",
+    "supportHint": "Chip in for servers and new features"
   },
   "canvas": {
     "loading": "Loading the tree…",
@@ -482,7 +484,19 @@
     "terms": "Terms",
     "contact": "Contact",
     "download": "Download",
-    "guides": "Guides"
+    "guides": "Guides",
+    "support": "Support"
+  },
+  "support": {
+    "metaTitle": "Support Sakdulur · Keep the family tree free",
+    "metaDescription": "Sakdulur is free, with no ads. Chip in on Saweria or PayPal to help pay for servers and new features.",
+    "title": "Support Sakdulur",
+    "intro": "Sakdulur is free, with no ads, and made by one person. If it helps your family, a small donation helps pay for the servers and keeps new features coming.",
+    "saweria": "Donate with Saweria",
+    "saweriaHint": "For Indonesia: QRIS, GoPay, OVO, DANA, bank transfer",
+    "paypal": "Donate with PayPal",
+    "paypalHint": "From anywhere: card or PayPal balance",
+    "thanks": "Thank you! Every bit helps, and so does telling your family about Sakdulur."
   },
   "landing": {
     "badge": "Private family trees",

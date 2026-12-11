@@ -5,3 +5,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:30
 
 // Feature suggestions go to the maintainer on WhatsApp (international format, digits only).
 export const SUGGESTIONS_WHATSAPP = "6285117319725";
+
+// "Support Sakdulur": donations to the maintainer (Saweria for Indonesia, PayPal for everyone else).
+export const SUPPORT_SAWERIA_URL = "https://saweria.co/fahmialfareza97";
+export const SUPPORT_PAYPAL_URL = "https://paypal.me/fahmialfareza";

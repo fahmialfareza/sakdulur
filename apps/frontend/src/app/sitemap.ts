@@ -16,6 +16,7 @@ const PAGES: { path: string; priority: number; changeFrequency: "monthly" | "yea
     const updated = locales.map((l) => guides(l)[i].updated).reduce((a, b) => (b > a ? b : a));
     return { path: `/guides/${g.slug}`, priority: 0.7, changeFrequency: "monthly" as const, lastModified: updated };
   }),
+  { path: "/support", priority: 0.4, changeFrequency: "yearly" },
   { path: "/privacy", priority: 0.3, changeFrequency: "yearly", lastModified: LEGAL_UPDATED },
   { path: "/terms", priority: 0.3, changeFrequency: "yearly", lastModified: LEGAL_UPDATED },
 ];

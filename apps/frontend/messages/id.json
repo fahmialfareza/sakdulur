@@ -132,7 +132,9 @@
     "admin": "Admin",
     "suggest": "Usulan Fitur",
     "suggestHint": "Kirim ide lewat WhatsApp",
-    "suggestMessage": "Halo! Saya mau usul fitur untuk Sakdulur: "
+    "suggestMessage": "Halo! Saya mau usul fitur untuk Sakdulur: ",
+    "support": "Dukung Sakdulur",
+    "supportHint": "Bantu biaya server dan fitur baru"
   },
   "canvas": {
     "loading": "Memuat pohon…",
@@ -482,7 +484,19 @@
     "terms": "Ketentuan",
     "contact": "Kontak",
     "download": "Unduh",
-    "guides": "Panduan"
+    "guides": "Panduan",
+    "support": "Dukung"
+  },
+  "support": {
+    "metaTitle": "Dukung Sakdulur · Agar silsilah keluarga tetap gratis",
+    "metaDescription": "Sakdulur gratis dan tanpa iklan. Dukung lewat Saweria atau PayPal untuk membantu biaya server dan fitur baru.",
+    "title": "Dukung Sakdulur",
+    "intro": "Sakdulur gratis, tanpa iklan, dan dibuat oleh satu orang. Kalau Sakdulur bermanfaat untuk keluarga Anda, donasi kecil membantu membayar server dan menghadirkan fitur baru.",
+    "saweria": "Donasi lewat Saweria",
+    "saweriaHint": "QRIS, GoPay, OVO, DANA, transfer bank",
+    "paypal": "Donasi lewat PayPal",
+    "paypalHint": "Dari luar negeri: kartu atau saldo PayPal",
+    "thanks": "Terima kasih! Berapa pun sangat berarti, begitu juga mengenalkan Sakdulur ke keluarga Anda."
   },
   "landing": {
     "badge": "Silsilah keluarga yang privat",

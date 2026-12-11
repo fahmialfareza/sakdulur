@@ -132,7 +132,9 @@
     "admin": "Admin",
     "suggest": "Sugerir una función",
     "suggestHint": "Envía tu idea por WhatsApp",
-    "suggestMessage": "¡Hola! Quiero sugerir una función para Sakdulur: "
+    "suggestMessage": "¡Hola! Quiero sugerir una función para Sakdulur: ",
+    "support": "Apoya Sakdulur",
+    "supportHint": "Ayuda con los servidores y las novedades"
   },
   "canvas": {
     "loading": "Cargando el árbol…",
@@ -482,7 +484,19 @@
     "terms": "Términos",
     "contact": "Contacto",
     "download": "Descargar",
-    "guides": "Guías"
+    "guides": "Guías",
+    "support": "Apoyar"
+  },
+  "support": {
+    "metaTitle": "Apoya Sakdulur · Que el árbol familiar siga gratis",
+    "metaDescription": "Sakdulur es gratis y sin anuncios. Apóyalo con PayPal o Saweria para ayudar a pagar los servidores y las novedades.",
+    "title": "Apoya Sakdulur",
+    "intro": "Sakdulur es gratis, sin anuncios y lo hace una sola persona. Si le sirve a tu familia, una pequeña donación ayuda a pagar los servidores y a seguir sumando funciones.",
+    "saweria": "Donar con Saweria",
+    "saweriaHint": "Desde Indonesia: QRIS, GoPay, OVO, DANA, transferencia",
+    "paypal": "Donar con PayPal",
+    "paypalHint": "Desde cualquier país: tarjeta o saldo de PayPal",
+    "thanks": "¡Gracias! Todo suma, y también contarle a tu familia sobre Sakdulur."
   },
   "landing": {
     "badge": "Árboles genealógicos privados",

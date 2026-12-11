@@ -66,6 +66,9 @@ export default async function MarketingLayout({
             <Link href={localePath(locale, "/terms")} className="inline-block py-2 hover:text-foreground">
               {t("terms")}
             </Link>
+            <Link href={localePath(locale, "/support")} className="inline-block py-2 hover:text-foreground">
+              {t("support")}
+            </Link>
             {contactEmail ? (
               <a
                 href={`mailto:${contactEmail}`}
