@@ -45,7 +45,7 @@ cpSync(appShell, join(out, "app-shell"), { recursive: true });
 
 // 2. Public pages: the same list as PUBLIC_PAGES in edge/worker.ts, at their language URLs. Plain URLs (/, /privacy,
 // ...) pick the language per request in the Worker, which serves these same files.
-const pagePaths = ["", "/download", "/guides", "/privacy", "/terms", ...GUIDE_SLUGS.map((s) => `/guides/${s}`)];
+const pagePaths = ["", "/download", "/guides", "/privacy", "/terms", "/support", ...GUIDE_SLUGS.map((s) => `/guides/${s}`)];
 const pages = locales.flatMap((l) => pagePaths.map((p) => `/${l}${p}`));
 for (const page of pages) {
   const from = join(prerendered, `${page}.html`);
