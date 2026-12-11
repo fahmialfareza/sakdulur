@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/preferences";
-import { useShowSupport } from "@/components/common/support-options";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/hooks";
 import type { Me } from "@/lib/api/types";
@@ -70,7 +69,6 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
     : [];
   const [moreOpen, setMoreOpen] = useState(false);
   const suggestHref = useSuggestLink();
-  const showSupport = useShowSupport();
   const [supportOpen, setSupportOpen] = useState(false);
   // The last tab is always "More": the overflow pages plus "Suggest a feature".
   const tabs = nav.slice(0, MAX_TABS - 1);
@@ -109,15 +107,13 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-1">
-          {showSupport ? (
-            <button
-              type="button"
-              onClick={() => setSupportOpen(true)}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <Heart className="size-4" aria-hidden /> {t("support")}
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={() => setSupportOpen(true)}
+            className="flex items-center gap-3 rounded-lg px-3 py-2 text-left text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
+            <Heart className="size-4" aria-hidden /> {t("support")}
+          </button>
           <a
             href={suggestHref}
             target="_blank"
@@ -179,21 +175,19 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
                       </Link>
                     </SheetClose>
                   ))}
-                  {showSupport ? (
-                    <SheetClose asChild>
-                      <button
-                        type="button"
-                        onClick={() => setSupportOpen(true)}
-                        className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-accent"
-                      >
-                        <Heart className="size-5 shrink-0" aria-hidden />
-                        <span className="min-w-0">
-                          <span className="block text-[15px] font-medium">{t("support")}</span>
-                          <span className="block text-xs text-muted-foreground">{t("supportHint")}</span>
-                        </span>
-                      </button>
-                    </SheetClose>
-                  ) : null}
+                  <SheetClose asChild>
+                    <button
+                      type="button"
+                      onClick={() => setSupportOpen(true)}
+                      className="flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-left hover:bg-accent"
+                    >
+                      <Heart className="size-5 shrink-0" aria-hidden />
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-medium">{t("support")}</span>
+                        <span className="block text-xs text-muted-foreground">{t("supportHint")}</span>
+                      </span>
+                    </button>
+                  </SheetClose>
                   <SheetClose asChild>
                     <a
                       href={suggestHref}
@@ -214,7 +208,7 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
           </nav>
         ) : null}
       </div>
-      {showSupport ? <SupportDialog open={supportOpen} onOpenChange={setSupportOpen} /> : null}
+      <SupportDialog open={supportOpen} onOpenChange={setSupportOpen} />
     </div>
   );
 }
