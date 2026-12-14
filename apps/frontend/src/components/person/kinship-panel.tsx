@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { PersonAvatar } from "@/components/common/person-avatar";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ const normalizeSearch = (s: string) =>
 /** Everyone related to a person, grouped and labelled from that person's point of view (Kinship tab). */
 export function KinshipPanel({ personId, graph, onFocus }: { personId: string; graph: Graph | undefined; onFocus: (id: string) => void }) {
   const t = useTranslations("kinship");
+  const locale = useLocale();
   const { label } = useKinLabel();
   const kin = useKinship(graph, personId);
   const [query, setQuery] = useState("");
@@ -38,9 +39,9 @@ export function KinshipPanel({ personId, graph, onFocus }: { personId: string; g
     });
     return KIN_GROUPS.map((g) => ({
       group: g,
-      rows: rows.filter((r) => kinGroup(r.kin) === g).sort((a, b) => kinCloseness(a.kin) - kinCloseness(b.kin) || a.person.name.localeCompare(b.person.name)),
+      rows: rows.filter((r) => kinGroup(r.kin, locale) === g).sort((a, b) => kinCloseness(a.kin) - kinCloseness(b.kin) || a.person.name.localeCompare(b.person.name)),
     })).filter((g) => g.rows.length > 0);
-  }, [graph, kin, label, query]);
+  }, [graph, kin, label, locale, query]);
 
   if (kin.size === 0) return <p className="text-sm text-muted-foreground">{t("empty", { name: self?.name ?? "" })}</p>;
 
