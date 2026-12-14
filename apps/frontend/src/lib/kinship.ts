@@ -186,7 +186,15 @@ function isBlood(k: Kin) {
   );
 }
 
-export function kinGroup(k: Kin): KinGroup {
+// Languages whose labels (messages: kinship.rel.cousin) name a first cousin one or two generations away as an
+// uncle/aunt or nephew/niece: Spanish tío segundo / sobrino segundo, Indonesian paman / keponakan (sepupu orang tua).
+const COUSIN_AS_UNCLE_LOCALES = new Set(["es", "id"]);
+
+/** The Kinship tab's group for a relative; the locale matters where a language's label puts them in another generation. */
+export function kinGroup(k: Kin, locale = "en"): KinGroup {
+  if (k.type === "cousin" && !k.byMarriage && k.degree === 1 && k.removed >= 1 && k.removed <= 2 && COUSIN_AS_UNCLE_LOCALES.has(locale)) {
+    return k.elder ? "uncles" : "nephews";
+  }
   switch (k.type) {
     case "parent":
       return "ancestors";
