@@ -321,6 +321,15 @@
     "noMatches": "No one matches your search.",
     "refineSearch": "Showing the first 200 people; search to narrow it down."
   },
+  "birthdays": {
+    "title": "Upcoming birthdays",
+    "turns": "turns {age}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "inDays": "{count, plural, one {In # day} other {In # days}}",
+    "showAll": "Show all {count}",
+    "showLess": "Show less"
+  },
   "families": {
     "title": "Families",
     "description": "Households and branches, each centered on one person with their partner and children.",

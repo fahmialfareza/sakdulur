@@ -13,6 +13,7 @@ import {
 } from "@/components/common/page";
 import { PersonAvatar } from "@/components/common/person-avatar";
 import { PersonForm } from "@/components/person/person-form";
+import { UpcomingBirthdays } from "@/components/person/upcoming-birthdays";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -94,6 +95,8 @@ export function PeopleList({ treeId }: { treeId: string }) {
           type="search"
         />
       </div>
+
+      {!q && graph ? <UpcomingBirthdays treeId={treeId} people={graph.people} /> : null}
 
       {isLoading && !local ? (
         <div className="grid gap-3 sm:grid-cols-2">
