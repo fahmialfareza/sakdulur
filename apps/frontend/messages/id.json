@@ -321,6 +321,15 @@
     "noMatches": "Tidak ada yang cocok dengan pencarian Anda.",
     "refineSearch": "Menampilkan 200 orang pertama; gunakan pencarian untuk mempersempit."
   },
+  "birthdays": {
+    "title": "Ulang tahun mendatang",
+    "turns": "genap {age} tahun",
+    "today": "Hari ini",
+    "tomorrow": "Besok",
+    "inDays": "{count} hari lagi",
+    "showAll": "Lihat semua ({count})",
+    "showLess": "Lebih sedikit"
+  },
   "families": {
     "title": "Keluarga",
     "description": "Rumah tangga dan cabang, masing-masing berpusat pada satu orang beserta pasangan dan anaknya.",

@@ -321,6 +321,15 @@
     "noMatches": "Nadie coincide con tu búsqueda.",
     "refineSearch": "Se muestran las primeras 200 personas; busca para afinar."
   },
+  "birthdays": {
+    "title": "Próximos cumpleaños",
+    "turns": "cumple {age}",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "inDays": "{count, plural, one {En # día} other {En # días}}",
+    "showAll": "Ver los {count}",
+    "showLess": "Ver menos"
+  },
   "families": {
     "title": "Familias",
     "description": "Hogares y ramas, cada uno centrado en una persona con su pareja e hijos.",

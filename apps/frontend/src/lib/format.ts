@@ -37,6 +37,14 @@ export function formatPartialDate(
   return qualifier && qualifier !== "exact" ? `${qualifierLabel(qualifier)} ${text}` : text;
 }
 
+/** "3 March" / "3 Maret" / "3 de marzo": a birthday without its year. */
+export function formatDayMonth(month: number, day: number, locale: string): string {
+  // 2000 is a leap year, so 29 February formats too.
+  return new Intl.DateTimeFormat(INTL_LOCALES[locale] ?? "en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(
+    new Date(Date.UTC(2000, month - 1, day)),
+  );
+}
+
 /** Splits an ISO date into form parts according to its precision. */
 export function dateParts(iso?: string, precision?: DatePrecision): { year: string; month: string; day: string } {
   if (!yearOf(iso)) return { year: "", month: "", day: "" };
