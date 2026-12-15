@@ -47,7 +47,7 @@ export function RelativesPanel({
   graph: Graph | undefined;
   canEdit: boolean;
   onFocus: (id: string) => void;
-  onAddRelative: (anchorId: string, kind: Kind) => void;
+  onAddRelative: (anchorId: string, kind: Kind | "sibling") => void;
 }) {
   const t = useTranslations("relatives");
   const tl = useTranslations("links");
@@ -279,9 +279,16 @@ export function RelativesPanel({
       ))}
 
       <section aria-label={t("siblings")} className="space-y-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Users className="size-4 text-muted-foreground" aria-hidden /> {t("siblings")}
-        </h3>
+        <div className="flex items-center justify-between">
+          <h3 className="flex items-center gap-2 text-sm font-semibold">
+            <Users className="size-4 text-muted-foreground" aria-hidden /> {t("siblings")}
+          </h3>
+          {canEdit ? (
+            <Button variant="ghost" size="sm" onClick={() => onAddRelative(personId, "sibling")}>
+              <Plus className="size-4" aria-hidden /> {t("add")}
+            </Button>
+          ) : null}
+        </div>
         {siblingGroups.length === 0
           ? list([])
           : siblingGroups.map((g) => (

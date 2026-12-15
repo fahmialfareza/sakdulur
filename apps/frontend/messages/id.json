@@ -148,6 +148,7 @@
     "addParent": "Tambah orang tua",
     "addSpouse": "Tambah pasangan",
     "addChild": "Tambah anak",
+    "addSibling": "Tambah saudara",
     "openPerson": "Buka {name}",
     "you": "Anda",
     "kinHint": "Buka kartu Anda sendiri dan ketuk “Ini saya” untuk melihat hubungan setiap orang dengan Anda.",
@@ -261,12 +262,22 @@
     "title": {
       "parent": "Tambah orang tua {name}",
       "spouse": "Tambah pasangan {name}",
-      "child": "Tambah anak {name}"
+      "child": "Tambah anak {name}",
+      "sibling": "Tambah saudara {name}"
     },
     "description": "Cukup nama dulu; detail bisa ditambahkan nanti.",
     "birthYear": "Tahun lahir",
     "otherParent": "Orang tua lainnya",
     "noOtherParent": "Tidak diketahui / tidak ada",
+    "siblingKind": "Hubungannya dengan orang tua",
+    "sharedParents": "Orang tua yang sama",
+    "allParents": "Keduanya: {names} (saudara kandung)",
+    "onlyParent": "Hanya {name} (saudara seayah/seibu)",
+    "linkedTo": "Akan ditambahkan sebagai anak {name}.",
+    "sharedParentName": "Orang tua bersama (opsional)",
+    "sharedParentHint": "Saudara terhubung melalui orang tua. Biarkan kosong untuk menambahkan nama sementara yang bisa diubah nanti.",
+    "unnamedParent": "Orang tua {name}",
+    "parentsNotEditable": "Anda tidak bisa mengubah orang tua orang ini, jadi saudara tidak bisa dihubungkan di sini.",
     "added": "{name} ditambahkan.",
     "linkFailed": "Orang ditambahkan, tetapi gagal dihubungkan: {message}"
   },
