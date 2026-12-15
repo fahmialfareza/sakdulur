@@ -148,6 +148,7 @@
     "addParent": "Add parent",
     "addSpouse": "Add partner",
     "addChild": "Add child",
+    "addSibling": "Add sibling",
     "openPerson": "Open {name}",
     "you": "You",
     "kinHint": "Open your own card and tap “This is me” to see how everyone is related to you.",
@@ -261,12 +262,22 @@
     "title": {
       "parent": "Add a parent of {name}",
       "spouse": "Add a partner of {name}",
-      "child": "Add a child of {name}"
+      "child": "Add a child of {name}",
+      "sibling": "Add a sibling of {name}"
     },
     "description": "Just a name is enough; add details later.",
     "birthYear": "Birth year",
     "otherParent": "Other parent",
     "noOtherParent": "Not known / nobody",
+    "siblingKind": "Their link to the parents",
+    "sharedParents": "Shared parents",
+    "allParents": "Both: {names} (full sibling)",
+    "onlyParent": "Only {name} (half-sibling)",
+    "linkedTo": "Will be added as a child of {name}.",
+    "sharedParentName": "Shared parent (optional)",
+    "sharedParentHint": "Siblings are linked through a parent. Leave it empty to add a placeholder you can rename later.",
+    "unnamedParent": "Parent of {name}",
+    "parentsNotEditable": "You can’t edit this person’s parents, so a sibling can’t be linked here.",
     "added": "{name} was added.",
     "linkFailed": "The person was added, but linking failed: {message}"
   },

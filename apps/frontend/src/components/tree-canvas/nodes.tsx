@@ -1,7 +1,7 @@
 "use client";
 
 import { Handle, NodeToolbar, Position, type NodeProps } from "@xyflow/react";
-import { Copy, Eye, Heart, type LucideIcon, Pencil, Plus, Trash2, UserRoundPlus, Users } from "lucide-react";
+import { Copy, Eye, Heart, type LucideIcon, Pencil, Plus, Trash2, UserRoundPlus, Users, UsersRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { createContext, Fragment, memo, useContext, useEffect, useRef, useState } from "react";
 import { DeceasedMark } from "@/components/common/deceased-mark";
@@ -19,7 +19,7 @@ import { lifeSpan } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { PersonFlowNode, UnionFlowNode } from "./layout";
 
-export type RelativeKind = "parent" | "spouse" | "child";
+export type RelativeKind = "parent" | "spouse" | "child" | "sibling";
 
 /** Lets nodes ask the canvas to open, edit, remove or extend a person, without prop drilling. */
 export const CanvasActions = createContext<{
@@ -69,6 +69,7 @@ function usePersonActions(id: string, canEdit: boolean): Action[] {
     { key: "parent", label: t("addParent"), icon: Users, run: () => addRelative(id, "parent") },
     { key: "spouse", label: t("addSpouse"), icon: Heart, run: () => addRelative(id, "spouse") },
     { key: "child", label: t("addChild"), icon: UserRoundPlus, run: () => addRelative(id, "child") },
+    { key: "sibling", label: t("addSibling"), icon: UsersRound, run: () => addRelative(id, "sibling") },
     { key: "delete", label: t("deletePerson"), icon: Trash2, run: () => remove(id), danger: true },
   ];
 }

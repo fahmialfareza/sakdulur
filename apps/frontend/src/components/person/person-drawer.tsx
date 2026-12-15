@@ -1,6 +1,6 @@
 "use client";
 
-import { CloudOff, Copy, Crosshair, Heart, Loader2, RefreshCw, MapPin, MessageCircle, Pencil, Phone, Trash2, UserRoundCheck, UserRoundPlus, UserRoundX, Users } from "lucide-react";
+import { CloudOff, Copy, Crosshair, Heart, Loader2, RefreshCw, MapPin, MessageCircle, Pencil, Phone, Trash2, UserRoundCheck, UserRoundPlus, UserRoundX, Users, UsersRound } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
@@ -43,7 +43,7 @@ export function PersonDrawer({
   onTabChange: (tab: string) => void;
   onClose: () => void;
   onFocus: (id: string) => void;
-  onAddRelative: (anchorId: string, kind: "parent" | "spouse" | "child") => void;
+  onAddRelative: (anchorId: string, kind: "parent" | "spouse" | "child" | "sibling") => void;
   onCopyOut?: (personId: string, name: string) => void;
 }) {
   const t = useTranslations("drawer");
@@ -153,6 +153,9 @@ export function PersonDrawer({
                       </Button>
                       <Button size="sm" variant="outline" onClick={() => onAddRelative(person._id, "child")}>
                         <UserRoundPlus className="size-4" aria-hidden /> {tcv("addChild")}
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => onAddRelative(person._id, "sibling")}>
+                        <UsersRound className="size-4" aria-hidden /> {tcv("addSibling")}
                       </Button>
                       {onCopyOut ? (
                         <Button size="sm" variant="ghost" onClick={() => onCopyOut(person._id, person.name)}>

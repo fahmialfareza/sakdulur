@@ -148,6 +148,7 @@
     "addParent": "Agregar padre o madre",
     "addSpouse": "Agregar pareja",
     "addChild": "Agregar hijo o hija",
+    "addSibling": "Agregar hermano o hermana",
     "openPerson": "Abrir a {name}",
     "you": "Tú",
     "kinHint": "Abre tu propia ficha y pulsa «Soy yo» para ver tu parentesco con cada persona.",
@@ -261,12 +262,22 @@
     "title": {
       "parent": "Agregar padre o madre de {name}",
       "spouse": "Agregar pareja de {name}",
-      "child": "Agregar hijo o hija de {name}"
+      "child": "Agregar hijo o hija de {name}",
+      "sibling": "Agregar hermano o hermana de {name}"
     },
     "description": "Basta con un nombre; agrega detalles después.",
     "birthYear": "Año de nacimiento",
     "otherParent": "El otro progenitor",
     "noOtherParent": "Desconocido / nadie",
+    "siblingKind": "Su vínculo con los padres",
+    "sharedParents": "Padres en común",
+    "allParents": "Ambos: {names} (hermano de padre y madre)",
+    "onlyParent": "Solo {name} (medio hermano)",
+    "linkedTo": "Se agregará como hijo o hija de {name}.",
+    "sharedParentName": "Progenitor en común (opcional)",
+    "sharedParentHint": "Los hermanos se vinculan a través de un progenitor. Déjalo vacío para agregar uno provisional que puedes renombrar después.",
+    "unnamedParent": "Progenitor de {name}",
+    "parentsNotEditable": "No puedes editar a los padres de esta persona, así que aquí no se puede vincular un hermano.",
     "added": "Se agregó a {name}.",
     "linkFailed": "Se agregó a la persona, pero no se pudo vincular: {message}"
   },

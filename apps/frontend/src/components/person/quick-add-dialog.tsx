@@ -25,19 +25,29 @@ import {
 } from "@/components/ui/select";
 import { api, errorMessage } from "@/lib/api/client";
 import { type RelationshipInput, useInvalidateTree } from "@/lib/api/hooks";
-import type { Gender, Graph, ParentKind, PartnerStatus, Person } from "@/lib/api/types";
+import type {
+  Gender,
+  Graph,
+  ParentKind,
+  PartnerStatus,
+  Person,
+} from "@/lib/api/types";
 import { ParentKindSelect, PartnerStatusSelect } from "./link-fields";
 
 export type QuickAddRequest = {
   anchorId: string;
-  kind: "parent" | "spouse" | "child";
+  kind: "parent" | "spouse" | "child" | "sibling";
 } | null;
 
 const NONE = "none";
+const ALL = "all";
 
 /**
  * Adds a relative in one step: create the person, then link them to the anchor (and, for a child, to the
  * anchor's partner). Only name is asked; "Add details" happens afterwards in the drawer.
+ *
+ * A sibling has no link of its own: it is a child of the anchor's parents. When the anchor has no parents yet,
+ * a shared parent is created too (named if the user gives a name, otherwise a placeholder to rename later).
  */
 export function QuickAddDialog({
   treeId,
@@ -109,6 +119,23 @@ function QuickAddForm({
     );
     return graph.people.filter((p) => ids.includes(p._id));
   }, [graph, request]);
+  // Siblings: the anchor's parents, of which only the editable ones can be linked (both ends of a link are written).
+  const anchorParents = useMemo(() => {
+    if (!graph || request.kind !== "sibling") return [];
+    const ids = new Set(
+      graph.parentChild
+        .filter((pc) => pc.child === request.anchorId)
+        .map((pc) => pc.parent),
+    );
+    return graph.people.filter((p) => ids.has(p._id));
+  }, [graph, request]);
+  const sharedParents = anchorParents.filter((p) => p.canEdit);
+  const [shared, setShared] = useState<string>(ALL);
+  const [newParent, setNewParent] = useState("");
+  const blocked =
+    request.kind === "sibling" &&
+    anchorParents.length > 0 &&
+    sharedParents.length === 0;
   const [name, setName] = useState("");
   const [gender, setGender] = useState<Gender>(() =>
     request.kind === "spouse" && anchor
@@ -140,24 +167,28 @@ function QuickAddForm({
       fd.set("status", "alive");
       if (/^\d{4}$/.test(year)) fd.set("birthDate", year);
       const created = await api.post<Person>(`/api/trees/${treeId}/people`, fd);
-      const links: RelationshipInput[] =
-        request.kind === "parent"
-          ? [{ to: request.anchorId, type: "parent", kind }]
-          : request.kind === "spouse"
-            ? [{ to: request.anchorId, type: "spouse", status }]
-            : [
-                { to: request.anchorId, type: "child", kind },
-                ...(coParent !== NONE
-                  ? [{ to: coParent, type: "child" as const, kind }]
-                  : []),
-              ];
-      try {
-        await api.post(
-          `/api/trees/${treeId}/people/${created._id}/relationships`,
-          links,
-        );
-      } catch (err) {
-        toast.error(t("linkFailed", { message: errorMessage(err) }));
+      if (request.kind === "sibling") {
+        await linkSibling(created._id);
+      } else {
+        const links: RelationshipInput[] =
+          request.kind === "parent"
+            ? [{ to: request.anchorId, type: "parent", kind }]
+            : request.kind === "spouse"
+              ? [{ to: request.anchorId, type: "spouse", status }]
+              : [
+                  { to: request.anchorId, type: "child", kind },
+                  ...(coParent !== NONE
+                    ? [{ to: coParent, type: "child" as const, kind }]
+                    : []),
+                ];
+        try {
+          await api.post(
+            `/api/trees/${treeId}/people/${created._id}/relationships`,
+            links,
+          );
+        } catch (err) {
+          toast.error(t("linkFailed", { message: errorMessage(err) }));
+        }
       }
       await invalidate();
       toast.success(t("added", { name: created.name }));
@@ -166,6 +197,50 @@ function QuickAddForm({
       setError(errorMessage(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  /** Links a new sibling to the chosen shared parents, or creates the shared parent when the anchor has none. */
+  async function linkSibling(siblingId: string) {
+    try {
+      if (anchorParents.length === 0) {
+        const fd = new FormData();
+        fd.set(
+          "name",
+          newParent.trim() ||
+            t("unnamedParent", {
+              name: anchor?.nickname || anchor?.name || "",
+            }),
+        );
+        fd.set("gender", "unknown");
+        fd.set("status", "alive");
+        const parent = await api.post<Person>(
+          `/api/trees/${treeId}/people`,
+          fd,
+        );
+        await api.post(
+          `/api/trees/${treeId}/people/${parent._id}/relationships`,
+          [
+            { to: request.anchorId, type: "parent", kind: "birth" },
+            { to: siblingId, type: "parent", kind },
+          ] satisfies RelationshipInput[],
+        );
+        return;
+      }
+      const parents =
+        shared === ALL
+          ? sharedParents
+          : sharedParents.filter((p) => p._id === shared);
+      await api.post(
+        `/api/trees/${treeId}/people/${siblingId}/relationships`,
+        parents.map((p) => ({
+          to: p._id,
+          type: "child",
+          kind,
+        })) satisfies RelationshipInput[],
+      );
+    } catch (err) {
+      toast.error(t("linkFailed", { message: errorMessage(err) }));
     }
   }
 
@@ -213,10 +288,59 @@ function QuickAddForm({
           )}
         </Field>
       </div>
+      {request.kind === "sibling" && anchorParents.length === 0 ? (
+        <Field label={t("sharedParentName")} hint={t("sharedParentHint")}>
+          {(p) => (
+            <Input
+              {...p}
+              value={newParent}
+              onChange={(e) => setNewParent(e.target.value)}
+              maxLength={120}
+              placeholder={t("unnamedParent", {
+                name: anchor?.nickname || anchor?.name || "",
+              })}
+            />
+          )}
+        </Field>
+      ) : null}
+      {request.kind === "sibling" && sharedParents.length > 1 ? (
+        <div className="space-y-1.5">
+          <Label>{t("sharedParents")}</Label>
+          <Select value={shared} onValueChange={setShared}>
+            <SelectTrigger className="w-full" aria-label={t("sharedParents")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>
+                {t("allParents", {
+                  names: sharedParents.map((p) => p.name).join(" & "),
+                })}
+              </SelectItem>
+              {sharedParents.map((p) => (
+                <SelectItem key={p._id} value={p._id}>
+                  {t("onlyParent", { name: p.name })}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      ) : null}
+      {request.kind === "sibling" && sharedParents.length === 1 ? (
+        <p className="text-sm text-muted-foreground">
+          {t("linkedTo", { name: sharedParents[0].name })}
+        </p>
+      ) : null}
+      {blocked ? (
+        <p className="text-sm text-destructive">{t("parentsNotEditable")}</p>
+      ) : null}
       {request.kind === "spouse" ? (
         <PartnerStatusSelect value={status} onChange={setStatus} />
       ) : (
-        <ParentKindSelect value={kind} onChange={setKind} />
+        <ParentKindSelect
+          value={kind}
+          onChange={setKind}
+          label={request.kind === "sibling" ? t("siblingKind") : undefined}
+        />
       )}
       {request.kind === "child" && partners.length > 0 ? (
         <div className="space-y-1.5">
@@ -240,7 +364,7 @@ function QuickAddForm({
         <Button type="button" variant="ghost" onClick={onClose}>
           {tc("cancel")}
         </Button>
-        <Button type="submit" disabled={busy || !name.trim()}>
+        <Button type="submit" disabled={busy || !name.trim() || blocked}>
           {busy ? (
             <Loader2 className="size-4 animate-spin" aria-hidden />
           ) : null}
