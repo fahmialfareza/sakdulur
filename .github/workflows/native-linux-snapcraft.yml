@@ -41,8 +41,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Not ubuntu-latest: on 26.04 sudo ignores -E, so canonical/action-build loses SNAPCRAFT_BUILD_INFO and the
+          # snap has no snap/manifest.yaml, which lists its Ubuntu packages for the store's security scan.
           - arch: amd64
-            runner: ubuntu-latest
+            runner: ubuntu-24.04
           - arch: arm64
             runner: ubuntu-24.04-arm
     steps:
