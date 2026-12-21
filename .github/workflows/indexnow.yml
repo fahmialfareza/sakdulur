@@ -1,7 +1,10 @@
 name: IndexNow
 
 # Asks Bing, Copilot and the other IndexNow engines to recrawl the public pages after they change
-# (apps/frontend/scripts/indexnow.mjs). Run it by hand after a frontend deploy that the push trigger missed.
+# (apps/frontend/scripts/indexnow.mjs). IndexNow is for changed pages: resending unchanged ones on every app
+# release makes the pings count for less, so the app's translations (messages/**, mostly app screens) are not a
+# trigger. Run it by hand (gh workflow run IndexNow) after changing public-page wording there, or after a
+# frontend deploy that the push trigger missed.
 on:
   push:
     branches: [main]
@@ -12,7 +15,6 @@ on:
       - "apps/frontend/src/lib/guides-content.ts"
       - "apps/frontend/src/lib/legal-content.ts"
       - "apps/frontend/src/lib/stores.ts"
-      - "apps/frontend/messages/**"
   workflow_dispatch:
 
 permissions:

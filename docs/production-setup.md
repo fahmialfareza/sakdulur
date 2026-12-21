@@ -132,8 +132,10 @@ part of the project. `pnpm --filter frontend build:pages` (`apps/frontend/script
   `src/lib/guides.ts`. To add one, add its slug and both languages' content; the sitemap, middleware, `llms.txt`,
   the landing page and the guides index pick it up. Each guide has Article, BreadcrumbList and FAQPage JSON-LD.
 - **IndexNow:** the key file `apps/frontend/public/<key>.txt` proves ownership; `.github/workflows/indexnow.yml`
-  sends every sitemap URL to IndexNow (Bing, Copilot, Yandex, ...) 10 minutes after a push to `main` that touches
-  public pages. After a deploy it missed: `gh workflow run IndexNow` (or `node apps/frontend/scripts/indexnow.mjs`).
+  sends every sitemap URL to IndexNow (Bing, Copilot, Yandex, ...) once the deploy of a push to `main` that touches
+  public pages is live. The app's translations (`apps/frontend/messages/**`) don't trigger it, since they mostly
+  change app screens and resending unchanged pages weakens the pings: after changing public-page wording there, or
+  after a deploy it missed, run `gh workflow run IndexNow` (or `node apps/frontend/scripts/indexnow.mjs`).
 
 ## Admin dashboard
 
