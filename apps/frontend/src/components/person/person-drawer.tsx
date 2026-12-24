@@ -96,7 +96,11 @@ export function PersonDrawer({
                 <SheetDescription className="flex flex-wrap items-center gap-2">
                   {person.nickname ? <span>“{person.nickname}”</span> : null}
                   <Badge variant="secondary">{tp(`statuses.${person.status}`)}</Badge>
-                  {birthPosition && birthPosition.total > 1 ? <Badge variant="outline">{tr("birthPosition", birthPosition)}</Badge> : null}
+                  {birthPosition && (birthPosition.total ?? 0) > 1 ? (
+                    <Badge variant="outline">{tr("birthPosition", { index: birthPosition.index, total: birthPosition.total! })}</Badge>
+                  ) : birthPosition && !birthPosition.total ? (
+                    <Badge variant="outline">{tr("childNumberTitle", { n: birthPosition.index })}</Badge>
+                  ) : null}
                   {person._id === mePersonId ? <Badge>{tk("you")}</Badge> : null}
                   {meKin && summary ? <Badge>{yours(meKin, summary)}</Badge> : null}
                 </SheetDescription>

@@ -87,6 +87,8 @@ type Person struct {
 	BirthPlace         string          `json:"birthPlace,omitempty"`
 	DeathPlace         string          `json:"deathPlace,omitempty"`
 	Religion           string          `json:"religion,omitempty"`
+	BirthOrder         int             `json:"birthOrder,omitempty"`      // "anak ke-", 0 = not set
+	BirthOrderTotal    int             `json:"birthOrderTotal,omitempty"` // "dari … bersaudara", 0 = not set
 	Notes              string          `json:"notes,omitempty"`
 	Phone              string          `json:"phone,omitempty"`
 	PhotoURL           string          `json:"photoUrl,omitempty"`

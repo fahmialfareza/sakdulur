@@ -220,10 +220,13 @@ Create/update take multipart (or urlencoded) forms, on both the tree-scoped and 
 - `birthPlace`, `deathPlace` (≤200), `notes` (≤5000)
 - `religion` (optional): `islam`|`protestant`|`catholic`|`hindu`|`buddhist`|`confucian`|`other`; empty = not set. The tree
   marks deceased people by it (Alm./Almh., a cross, or a neutral mark when unset). Exported as an Excel column and GEDCOM `RELI`.
-- On update, the newer fields (death date, places, notes, qualifiers, religion) keep their value when absent — legacy clients
+- `birthOrder`, `birthOrderTotal` (optional, whole numbers 1–99): "anak ke-… dari … bersaudara", typed by hand for
+  relatives without a birth date or whose siblings aren't all in the tree. `birthOrder` cannot exceed `birthOrderTotal`;
+  empty = not set. Also on the graph's people.
+- On update, the newer fields (death date, places, notes, qualifiers, religion, birth order) keep their value when absent — legacy clients
   never send them — and are cleared by sending an empty value. Setting `status=alive` drops a stored death date.
 - Responses add `birthDatePrecision`, `birthDateQualifier`, `deathDate`, `deathDatePrecision`, `deathDateQualifier`,
-  `birthPlace`, `deathPlace`, `notes`, `religion` (omitted when empty). Dates are serialized in UTC.
+  `birthPlace`, `deathPlace`, `notes`, `religion`, `birthOrder`, `birthOrderTotal` (omitted when empty). Dates are serialized in UTC.
 - Relationship types are `parent`, `child` or `spouse` (anything else is `400`).
 
 Legacy routes (used by the current frontend) keep the Node.js request/response shapes and the same checks:

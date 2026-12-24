@@ -135,6 +135,9 @@ export interface Person {
   deathDate?: string;
   deathDatePrecision?: DatePrecision;
   religion?: Religion;
+  /** "Anak ke-… dari … bersaudara", typed by hand. */
+  birthOrder?: number;
+  birthOrderTotal?: number;
   deathDateQualifier?: DateQualifier;
   birthPlace?: string;
   deathPlace?: string;
@@ -159,6 +162,9 @@ export interface GraphPerson {
   deathDate?: string;
   deathDatePrecision?: DatePrecision;
   religion?: Religion;
+  /** "Anak ke-… dari … bersaudara", typed by hand. */
+  birthOrder?: number;
+  birthOrderTotal?: number;
   photoUrl?: string;
   canEdit: boolean;
 }

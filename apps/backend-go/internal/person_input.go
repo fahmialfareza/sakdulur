@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -21,6 +22,7 @@ const (
 	maxPersonPlaceLength    = 200
 	maxPersonNotesLength    = 5000
 	maxPersonPhoneLength    = 32
+	maxBirthOrder           = 99
 )
 
 const (
@@ -176,6 +178,20 @@ func optionalText(c *gin.Context, name string, current string) (string, bool) {
 	return strings.TrimSpace(v), true
 }
 
+// optionalCount reads an optional whole number from 1 to maxBirthOrder. Like optionalText, an absent field
+// keeps current and an empty one clears it (0).
+func optionalCount(c *gin.Context, name string, current int) (int, bool) {
+	v, sent := optionalText(c, name, "")
+	if !sent {
+		return current, true
+	}
+	if v == "" {
+		return 0, true
+	}
+	n, err := strconv.Atoi(v)
+	return n, err == nil && n >= 1 && n <= maxBirthOrder
+}
+
 // bindPersonForm validates the person form and applies it to p (a fresh Person on create, the stored one on
 // update). It returns a client-facing message when the input is invalid.
 func bindPersonForm(c *gin.Context, p *Person, creating bool) string {
@@ -252,6 +268,16 @@ func bindPersonForm(c *gin.Context, p *Person, creating bool) string {
 	case religion != "" && !personReligions[religion]:
 		return "Religion must be islam, protestant, catholic, hindu, buddhist, confucian or other"
 	}
+	birthOrder, okOrder := optionalCount(c, "birthOrder", p.BirthOrder)
+	birthOrderTotal, okTotal := optionalCount(c, "birthOrderTotal", p.BirthOrderTotal)
+	switch {
+	case !okOrder:
+		return fmt.Sprintf("Birth order must be a whole number from 1 to %d", maxBirthOrder)
+	case !okTotal:
+		return fmt.Sprintf("Number of siblings must be a whole number from 1 to %d", maxBirthOrder)
+	case birthOrder > 0 && birthOrderTotal > 0 && birthOrder > birthOrderTotal:
+		return "Birth order cannot be more than the number of siblings"
+	}
 
 	p.Name, p.Nickname, p.Address, p.Status, p.Gender, p.Phone = name, nickname, address, status, gender, phone
 	p.BirthDate = time.Time{}
@@ -261,5 +287,6 @@ func bindPersonForm(c *gin.Context, p *Person, creating bool) string {
 	p.BirthDatePrecision, p.BirthDateQualifier = birth.date.Precision, birth.qualifier
 	p.DeathDate, p.DeathDatePrecision, p.DeathDateQualifier = death.date.Time, death.date.Precision, death.qualifier
 	p.BirthPlace, p.DeathPlace, p.Notes, p.Religion = birthPlace, deathPlace, notes, religion
+	p.BirthOrder, p.BirthOrderTotal = birthOrder, birthOrderTotal
 	return ""
 }

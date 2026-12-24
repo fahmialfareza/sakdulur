@@ -23,6 +23,12 @@ function initialDate(iso?: string, precision?: Person["birthDatePrecision"], qua
   return { ...dateParts(iso, precision), qualifier: qualifier ?? "exact" };
 }
 
+/** Keeps a whole number from 1 to 99 ("" when empty). */
+const wholeNumber = (v: string) => {
+  const n = parseInt(v.replace(/\D/g, ""), 10);
+  return Number.isNaN(n) || n < 1 ? "" : String(Math.min(n, 99));
+};
+
 /** Create or edit a person. Only the name is required. */
 export function PersonForm({
   treeId,
@@ -46,6 +52,8 @@ export function PersonForm({
   const [birth, setBirth] = useState(initialDate(person?.birthDate, person?.birthDatePrecision, person?.birthDateQualifier));
   const [death, setDeath] = useState(initialDate(person?.deathDate, person?.deathDatePrecision, person?.deathDateQualifier));
   const [birthPlace, setBirthPlace] = useState(person?.birthPlace ?? "");
+  const [birthOrder, setBirthOrder] = useState(person?.birthOrder ? String(person.birthOrder) : "");
+  const [birthOrderTotal, setBirthOrderTotal] = useState(person?.birthOrderTotal ? String(person.birthOrderTotal) : "");
   const [deathPlace, setDeathPlace] = useState(person?.deathPlace ?? "");
   const [phone, setPhone] = useState(person?.phone ?? "");
   const [address, setAddress] = useState(person?.address ?? "");
@@ -92,6 +100,10 @@ export function PersonForm({
       setError(t("nameRequired"));
       return;
     }
+    if (birthOrder && birthOrderTotal && Number(birthOrder) > Number(birthOrderTotal)) {
+      setError(t("birthOrderTooHigh"));
+      return;
+    }
     setError(null);
     const fd = new FormData();
     fd.set("name", name.trim());
@@ -101,6 +113,8 @@ export function PersonForm({
     fd.set("birthDate", partsToValue(birth.year, birth.month, birth.day));
     fd.set("birthDateQualifier", birth.year ? birth.qualifier : "");
     fd.set("birthPlace", birthPlace.trim());
+    fd.set("birthOrder", birthOrder);
+    fd.set("birthOrderTotal", birthOrderTotal);
     fd.set("deathDate", status === "deceased" ? partsToValue(death.year, death.month, death.day) : "");
     fd.set("deathDateQualifier", status === "deceased" && death.year ? death.qualifier : "");
     fd.set("deathPlace", status === "deceased" ? deathPlace.trim() : "");
@@ -221,6 +235,19 @@ export function PersonForm({
       <Field label={t("birthPlace")}>
         {(p) => <Input {...p} value={birthPlace} onChange={(e) => setBirthPlace(e.target.value)} maxLength={200} />}
       </Field>
+      <div className="space-y-1.5">
+        <div className="grid grid-cols-2 gap-4">
+          <Field label={t("birthOrder")}>
+            {(p) => <Input {...p} type="number" inputMode="numeric" min={1} max={99} step={1} value={birthOrder} onChange={(e) => setBirthOrder(wholeNumber(e.target.value))} />}
+          </Field>
+          <Field label={t("birthOrderTotal")}>
+            {(p) => (
+              <Input {...p} type="number" inputMode="numeric" min={1} max={99} step={1} value={birthOrderTotal} onChange={(e) => setBirthOrderTotal(wholeNumber(e.target.value))} />
+            )}
+          </Field>
+        </div>
+        <p className="text-xs text-muted-foreground">{t("birthOrderHint")}</p>
+      </div>
       {status === "deceased" ? (
         <>
           <PartialDateInput label={t("deathDate")} value={death} onChange={setDeath} />
