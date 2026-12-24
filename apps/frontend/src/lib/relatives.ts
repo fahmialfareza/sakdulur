@@ -20,7 +20,8 @@ export type Relatives = {
   childLinks: ParentLink[];
   siblingLinks: SiblingLink[];
   /** "Anak ke-{index} dari {total}": place among the birth children of the person's first birth parent. */
-  birthPosition?: { index: number; total: number };
+  /** total is unknown when only "anak ke-" was typed and the tree holds fewer children. */
+  birthPosition?: { index: number; total?: number };
   /** Some children's order is a guess: they have no position set by hand and tie on (or lack) a birth date. */
   childrenUncertain: boolean;
 };
@@ -60,6 +61,8 @@ export const sameBirthDay = (a: GraphPerson, b: GraphPerson) =>
 const byName = (a: OrderedChild, b: OrderedChild) =>
   a.person.name.localeCompare(b.person.name) || (a.person._id < b.person._id ? -1 : a.person._id > b.person._id ? 1 : 0);
 const hasOrder = (c: OrderedChild) => !!c.order && c.order > 0;
+/** Placed by hand: a position on the link, or the child's own "anak ke-". */
+const placed = (c: OrderedChild) => hasOrder(c) || !!c.person.birthOrder;
 
 /**
  * A parent's children, left to right ("anak ke-" order):
@@ -68,6 +71,8 @@ const hasOrder = (c: OrderedChild) => !!c.order && c.order > 0;
  *    the order was set still lands in their place; without a known birth date they go last.
  * 3. Birth dates are compared as precisely as both are known (see compareBirthDates); a tie (twins, or a year
  *    against a full date) falls back to the name.
+ * 4. A child with only their own "anak ke-N" typed on the person (often one without a birth date) then takes
+ *    slot N, or the end when the tree has fewer children.
  * `uncertain` is set when two siblings without a set position tie or have no birth date: their order is a guess.
  */
 export function sortChildren<T extends OrderedChild>(children: T[]): { sorted: T[]; uncertain: boolean } {
@@ -83,7 +88,8 @@ export function sortChildren<T extends OrderedChild>(children: T[]): { sorted: T
     return out;
   };
   const numbered = [...children.filter(hasOrder)].sort((a, b) => a.order! - b.order! || byName(a, b));
-  const free = children.filter((c) => !hasOrder(c));
+  const slotted = children.filter((c) => !hasOrder(c) && c.person.birthOrder).sort((a, b) => a.person.birthOrder! - b.person.birthOrder! || byName(a, b));
+  const free = children.filter((c) => !placed(c));
   const dated = byDate(free.filter((c) => c.person.birthDate));
   const undated = free.filter((c) => !c.person.birthDate).sort(byName);
 
@@ -93,8 +99,9 @@ export function sortChildren<T extends OrderedChild>(children: T[]): { sorted: T
     sorted.splice(later < 0 ? sorted.length : later, 0, c);
   }
   sorted.push(...undated);
+  for (const c of slotted) sorted.splice(Math.min(c.person.birthOrder! - 1, sorted.length), 0, c);
 
-  const tie = (a: T, b: T) => !hasOrder(a) && !hasOrder(b) && (compareBirthDates(a.person, b.person) ?? 0) === 0;
+  const tie = (a: T, b: T) => !placed(a) && !placed(b) && (compareBirthDates(a.person, b.person) ?? 0) === 0;
   const uncertain = sorted.some((c, i) => i > 0 && tie(sorted[i - 1], c));
   return { sorted, uncertain };
 }
@@ -204,11 +211,17 @@ export function relativesOf(graph: Graph | undefined, id: string): Relatives {
     if (l.kind === "full") l.twin = fullFamily.some((o) => o._id !== l.person._id && sameBirthDay(o, l.person));
   }
 
+  // "Anak ke-… dari …": typed on the person when known (the tree may not hold every sibling), else from the tree.
   let birthPosition: Relatives["birthPosition"];
   if (firstParent && myBirth.has(firstParent)) {
     const born = orderedChildren(firstParent, true).sorted;
     const index = born.findIndex((c) => c.person._id === id);
     if (index >= 0) birthPosition = { index: index + 1, total: born.length };
+  }
+  if (self?.birthOrder || self?.birthOrderTotal) {
+    const index = self.birthOrder ?? birthPosition?.index;
+    const total = self.birthOrderTotal ?? birthPosition?.total;
+    if (index) birthPosition = { index, total: total && total >= index ? total : undefined };
   }
 
   return {

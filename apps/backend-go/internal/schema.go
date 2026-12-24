@@ -100,6 +100,9 @@ type personRow struct {
 	Notes              *string
 	// Optional religion (migration 00010): picks how the tree marks a deceased person.
 	Religion *string
+	// "Anak ke-… dari … bersaudara" typed by hand (migration 00018); NULL when not set.
+	BirthOrder      *int
+	BirthOrderTotal *int
 	// Set on people copied from another tree (migration 00005); never sent to clients.
 	SourcePersonID *string `gorm:"type:text"`
 	Phone          string
@@ -213,6 +216,8 @@ func (p *personRow) toModel() *Person {
 	out.DeathPlace = deref(p.DeathPlace)
 	out.Notes = deref(p.Notes)
 	out.Religion = deref(p.Religion)
+	out.BirthOrder = derefInt(p.BirthOrder)
+	out.BirthOrderTotal = derefInt(p.BirthOrderTotal)
 	for _, l := range p.OwnerLinks {
 		out.OwnedBy = append(out.OwnedBy, l.UserID)
 		if l.Owner != nil {
@@ -250,6 +255,8 @@ func newPersonRow(p *Person) *personRow {
 		DeathPlace:         nullable(p.DeathPlace),
 		Notes:              nullable(p.Notes),
 		Religion:           nullable(p.Religion),
+		BirthOrder:         nullableInt(p.BirthOrder),
+		BirthOrderTotal:    nullableInt(p.BirthOrderTotal),
 	}
 	if !p.BirthDate.IsZero() {
 		bd := p.BirthDate
@@ -263,6 +270,21 @@ func newPersonRow(p *Person) *personRow {
 }
 
 // nullable maps "" to NULL for optional text columns.
+// nullableInt stores 0 (not set) as NULL.
+func nullableInt(n int) *int {
+	if n == 0 {
+		return nil
+	}
+	return &n
+}
+
+func derefInt(n *int) int {
+	if n == nil {
+		return 0
+	}
+	return *n
+}
+
 func nullable(s string) *string {
 	if s == "" {
 		return nil
