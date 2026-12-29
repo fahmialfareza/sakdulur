@@ -33,6 +33,8 @@ const RETUNED = "2026-11-09";
 const BANI_RETUNED = "2026-11-16";
 // The GEDCOM guide, expanded for the GEDCOM searches it was shown for (week 5).
 const GEDCOM_EXPANDED = "2026-11-30";
+// The Indonesian kinship guide, answering the in-between relatives it was found for (late December).
+const KINSHIP_EXPANDED = "2026-12-30";
 
 // Javanese generation names, the same word up (ancestors) and down (descendants) from you.
 const javaneseGenerations = [
@@ -804,11 +806,11 @@ function guidesId(): Guide[] {
     },
     {
       slug: "istilah-kekerabatan",
-      title: "Urutan silsilah Jawa dan istilah kekerabatan: anak, putu, buyut, canggah, wareng, udheg-udheg",
+      title: "Urutan silsilah Jawa: anak, putu, buyut, canggah, wareng, udheg-udheg (tabel lengkap)",
       description:
-        "Urutan generasi dalam bahasa Jawa: anak, putu, buyut, canggah, wareng, udheg-udheg, gantung siwur, gropak senthe, debog bosok, galih asem. Lengkap dengan arti ipar, besan, pakdhe, misanan, dan istilah keluarga lainnya.",
+        "Tabel lengkap 10 generasi Jawa, dari anak sampai galih asem, ke atas dan ke bawah. Plus sebutan kerabat yang sering ditanyakan: anak bulik atau paklik, anak sepupu, adik mbah, buyut laki-laki dan perempuan, serta ipar, besan, dan misanan.",
       published: PUBLISHED,
-      updated: RETUNED,
+      updated: KINSHIP_EXPANDED,
       intro:
         "Bahasa Indonesia dan bahasa Jawa punya sebutan sendiri untuk kerabat, dan bahasa Jawa menamai setiap generasi hingga sepuluh tingkat ke atas dan ke bawah. Rujukan ini memuat istilah yang umum beserta padanan bahasa Inggrisnya, supaya silsilah keluarga bisa diberi keterangan dengan tepat.",
       sections: [
@@ -860,7 +862,25 @@ function guidesId(): Guide[] {
           ],
         },
         {
-          h: "4. Kerabat karena pernikahan",
+          h: "4. Sebutan kerabat yang sering ditanyakan",
+          table: {
+            head: ["Siapa", "Sebutan (Indonesia)", "Sebutan (Jawa)"],
+            rows: [
+              ["anak bulik, paklik, budhe, atau pakdhe", "sepupu", "sedulur misanan (misan)"],
+              ["anak sepupu", "keponakan (anak sepupu)", "ponakan"],
+              ["anak keponakan", "cucu keponakan", "putu ponakan"],
+              ["kakak atau adik kakek/nenek", "kakek atau nenek (saudara kakek/nenek)", "mbah, eyang"],
+              ["sepupu orang tua", "paman atau bibi (sepupu orang tua)", "pakdhe, budhe, paklik, bulik"],
+              ["buyut laki-laki / perempuan", "kakek buyut / nenek buyut", "mbah buyut kakung / mbah buyut putri"],
+              ["kakek / nenek", "kakek / nenek", "mbah kakung / mbah putri (eyang kakung / eyang putri)"],
+            ],
+          },
+          p: [
+            "Saudara kakek dan nenek biasanya dipanggil dengan sebutan yang sama dengan kakek-nenek sendiri, sering ditambah namanya, misalnya “Mbah Darmo”. Anak dari buyut (leluhur) adalah kakek atau nenek Anda; anak dari buyut (keturunan, yaitu cicit Anda) adalah canggah atau piut. Sebutan bisa berbeda antardaerah dan antarkeluarga.",
+          ],
+        },
+        {
+          h: "5. Kerabat karena pernikahan",
           table: {
             head: ["Indonesia", "Jawa", "Inggris"],
             rows: [
@@ -874,7 +894,7 @@ function guidesId(): Guide[] {
           p: ["Besan tidak punya padanan satu kata dalam bahasa Inggris: itulah hubungan antara dua pasang orang tua yang anaknya saling menikah."],
         },
         {
-          h: "5. Jenis orang tua dan anak",
+          h: "6. Jenis orang tua dan anak",
           table: {
             head: ["Indonesia", "Inggris", "Arti"],
             rows: [
@@ -903,6 +923,26 @@ function guidesId(): Guide[] {
         {
           q: "Apa arti besan?",
           a: "Besan adalah orang tua dari pasangan anak Anda: ketika dua anak menikah, orang tua mereka saling menjadi besan.",
+        },
+        {
+          q: "Anaknya bulik disebut apa?",
+          a: "Anak bulik (adik perempuan orang tua) adalah sepupu Anda, dalam bahasa Jawa sedulur misanan atau misan. Begitu juga anak paklik, budhe, dan pakdhe.",
+        },
+        {
+          q: "Anak dari sepupu disebut apa dalam bahasa Jawa?",
+          a: "Anak sepupu adalah keponakan Anda, dalam bahasa Jawa ponakan. Sepupu Anda dan Anda sendiri sama-sama generasi yang sama, jadi anaknya berada satu generasi di bawah Anda.",
+        },
+        {
+          q: "Adiknya mbah disebut apa?",
+          a: "Adik atau kakak kakek-nenek biasanya juga dipanggil mbah (atau eyang, kakek, nenek), sering ditambah namanya, misalnya “Mbah Darmo”. Dalam silsilah mereka dicatat sebagai saudara kakek/nenek.",
+        },
+        {
+          q: "Anak buyut disebut apa?",
+          a: "Kalau buyut yang dimaksud adalah cicit Anda (keturunan generasi ketiga), anaknya disebut canggah atau piut. Kalau buyut yang dimaksud adalah leluhur Anda, anaknya adalah kakek atau nenek Anda, atau saudara mereka.",
+        },
+        {
+          q: "Buyut laki-laki disebut apa?",
+          a: "Buyut laki-laki disebut kakek buyut atau, dalam bahasa Jawa, mbah buyut kakung; buyut perempuan disebut nenek buyut atau mbah buyut putri.",
         },
         {
           q: "Apa itu cicit?",
