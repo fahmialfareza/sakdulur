@@ -301,3 +301,50 @@ export interface AdminOverview {
   largestTrees: { id: string; name: string; people: number; members: number; assistant: boolean; createdAt: string }[];
   system: { database: string; redis: "ok" | "error" | "off"; email: boolean; google: boolean; apple: boolean; aiProviders: string[]; version?: string };
 }
+
+export type NotificationKind =
+  | "tree_activity"
+  | "member_joined"
+  | "member_left"
+  | "member_role_changed"
+  | "member_removed"
+  | "invite_received"
+  | "birthday"
+  | "death_anniversary";
+
+/** An inbox item (GET /api/me/notifications). Names are as they were when it happened. */
+export interface AppNotification {
+  id: string;
+  kind: NotificationKind;
+  treeId?: string;
+  data: {
+    treeName?: string;
+    actorName?: string;
+    memberName?: string;
+    personId?: string;
+    personName?: string;
+    role?: TreeRole;
+    years?: number;
+  };
+  /** Changes grouped into one tree_activity item. */
+  count: number;
+  read: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationPage {
+  items: AppNotification[];
+  unread: number;
+  /** Cursor for the next (older) page; empty at the end. */
+  next: string;
+}
+
+export interface NotificationSettings {
+  activity: boolean;
+  membership: boolean;
+  invites: boolean;
+  reminders: boolean;
+  /** IANA time zone the morning reminders follow. */
+  timezone: string;
+}

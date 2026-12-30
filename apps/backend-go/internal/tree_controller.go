@@ -151,6 +151,7 @@ func updateMember(c *gin.Context) {
 		memberError(c, err)
 		return
 	}
+	notifyMemberRoleChanged(c, c.Param("userId"), role)
 	responseSuccess(c, true, 200)
 }
 
@@ -163,10 +164,15 @@ func removeMember(c *gin.Context) {
 		responseError(c, "Forbidden", 403)
 		return
 	}
+	treeName := ""
+	if tree, err := getTreeRepo(c, access.TreeID); err == nil {
+		treeName = tree.Name
+	}
 	if err := removeMemberRepo(c, access.TreeID, userID); err != nil {
 		memberError(c, err)
 		return
 	}
+	notifyMemberRemoved(c, userID, treeName)
 	responseSuccess(c, true, 200)
 }
 
@@ -218,6 +224,7 @@ func createInvite(c *gin.Context) {
 			saved = row.toModel().Locale
 		}
 		sendInviteEmail(invite.Email, mailLang(c, saved), currentUser(c).Name, tree.Name, token)
+		notifyInviteReceived(c, invite.Email, tree.Name, role)
 	}
 	responseSuccess(c, gin.H{"invite": invite, "token": token}, 201)
 }
@@ -266,6 +273,7 @@ func acceptInvite(c *gin.Context) {
 	case err != nil:
 		abortServerError(c, err)
 	default:
+		notifyMemberJoined(tree.ID, tree.Name, user, tree.Role)
 		responseSuccess(c, tree, 200)
 	}
 }

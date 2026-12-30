@@ -174,5 +174,7 @@ func crudRelationships(c *gin.Context) {
 		return
 	}
 
+	// A relationship is stored in both directions; count each pair once.
+	notifyTreeActivity(c, (len(toInsert)+len(toUpdate)+len(toDelete)+1)/2)
 	responseSuccess(c, gin.H{"inserted": len(toInsert), "updated": len(toUpdate), "deleted": len(toDelete)}, 201)
 }

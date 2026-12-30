@@ -98,9 +98,20 @@ export function saveOtherTreesForOffline(treeIds: string[]) {
 
 const USER_KEY = "ft-offline-user";
 
+/** This browser stops getting the account's Web Push notifications (lib/notifications.ts). */
+async function dropPushSubscription() {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration("/");
+    await (await reg?.pushManager?.getSubscription())?.unsubscribe();
+  } catch {
+    // no service worker or push support
+  }
+}
+
 /** Deletes everything kept for offline use on this device (sign-out, or another account signed in). */
 export async function clearOfflineData() {
   clearConversations();
+  void dropPushSubscription();
   try {
     localStorage.removeItem(USER_KEY);
     if (typeof caches !== "undefined") {

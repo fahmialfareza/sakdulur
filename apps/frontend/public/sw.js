@@ -2,6 +2,7 @@
 // trees opened before (React Query keeps their data in IndexedDB: apps/native src/query-client.ts) and their photos.
 // Registered by the app (apps/native src/web/offline.ts). Online, the app's page comes from the network (and the
 // copy is updated); offline, or when the network is slow, the last copy answers. Editing needs the network.
+// It also shows the API's Web Push notifications.
 //
 // Bump VERSION when the caching rules change: older caches are then deleted (also the page caches of the
 // Next.js site this replaced).
@@ -38,6 +39,50 @@ self.addEventListener("message", (event) => {
       Promise.all(CACHES.map((name) => caches.delete(name))).then(() => event.source && event.source.postMessage({ type: "cleared" })),
     );
   }
+});
+
+// Web Push from the API (apps/backend-go push.go): {id, title, body, url, tag}. Open app windows refresh their inbox.
+self.addEventListener("push", (event) => {
+  let msg = {};
+  try {
+    msg = event.data ? event.data.json() : {};
+  } catch {
+    msg = {};
+  }
+  event.waitUntil(
+    (async () => {
+      await self.registration.showNotification(msg.title || "Sakdulur", {
+        body: msg.body || "",
+        tag: msg.tag || undefined,
+        renotify: !!msg.tag,
+        icon: "/icons/icon-192.png",
+        badge: "/icons/icon-192.png",
+        data: { id: msg.id || "", url: typeof msg.url === "string" ? msg.url : "/app/notifications" },
+      });
+      for (const client of await self.clients.matchAll({ type: "window" })) client.postMessage({ type: "notification" });
+    })(),
+  );
+});
+
+// A click opens the notification's page: in an open app window (which routes there itself), else a new one.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const data = event.notification.data || {};
+  const url = new URL(data.url || "/app/notifications", self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  const path = url.pathname + url.search;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const open = windows.find((w) => new URL(w.url).origin === self.location.origin && APP_PREFIXES.some((p) => new URL(w.url).pathname.startsWith(p)));
+      if (open) {
+        await open.focus();
+        open.postMessage({ type: "open-notification", id: data.id, url: path });
+        return;
+      }
+      await self.clients.openWindow(path);
+    })(),
+  );
 });
 
 self.addEventListener("fetch", (event) => {

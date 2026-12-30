@@ -208,6 +208,8 @@ func importPeople(c *gin.Context) {
 		status := 201
 		if body.DryRun {
 			status = 200
+		} else {
+			notifyTreeActivity(c, res.Created+res.Updated)
 		}
 		responseSuccess(c, res, status)
 	}
@@ -491,5 +493,6 @@ func syncFromSource(c *gin.Context) {
 		return
 	}
 	p.CopiedFrom = info
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, p, 200)
 }

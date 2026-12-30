@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { dateParts, partsToValue } from "@/lib/format";
 import { api } from "./client";
 import type {
@@ -13,6 +13,8 @@ import type {
   ImportResult,
   Graph,
   Me,
+  NotificationPage,
+  NotificationSettings,
   Page,
   ParentKind,
   PartnerStatus,
@@ -40,6 +42,8 @@ export const keys = {
   members: (treeId: string) => ["tree", treeId, "members"] as const,
   invites: (treeId: string) => ["tree", treeId, "invites"] as const,
   inviteLinks: (treeId: string) => ["tree", treeId, "invite-links"] as const,
+  notifications: ["notifications"] as const,
+  notificationSettings: ["notification-settings"] as const,
 };
 
 const t = (treeId: string) => `/api/trees/${encodeURIComponent(treeId)}`;
@@ -360,5 +364,58 @@ export function useSetMePerson(treeId: string) {
   return useMutation({
     mutationFn: (personId: string) => api.put<{ personId: string }>(`${t(treeId)}/me/person`, { personId }),
     onSuccess: invalidate,
+  });
+}
+
+// ---- Notifications ----
+
+/** How often the inbox is checked while the app is open (the apps show new items as OS notifications). */
+export const NOTIFICATIONS_POLL_MS = 60_000;
+
+/** The newest notifications and the unread count, kept fresh while the app is open. */
+export function useNotifications(options: { pollInBackground?: boolean } = {}) {
+  return useQuery({
+    queryKey: [...keys.notifications, "latest"],
+    queryFn: () => api.get<NotificationPage>("/api/me/notifications?limit=20"),
+    refetchInterval: NOTIFICATIONS_POLL_MS,
+    refetchIntervalInBackground: !!options.pollInBackground,
+  });
+}
+
+/** Every notification, a page at a time (the notifications page). */
+export function useNotificationHistory() {
+  return useInfiniteQuery({
+    queryKey: [...keys.notifications, "all"],
+    queryFn: ({ pageParam }) =>
+      api.get<NotificationPage>(`/api/me/notifications?limit=30${pageParam ? `&before=${encodeURIComponent(pageParam)}` : ""}`),
+    initialPageParam: "",
+    getNextPageParam: (last) => last.next || undefined,
+  });
+}
+
+/** Marks the given notifications read, or all of them without ids. */
+export function useMarkNotificationsRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (ids?: string[]) => api.post<boolean>("/api/me/notifications/read", ids ? { ids } : {}),
+    onSuccess: () => qc.invalidateQueries({ queryKey: keys.notifications }),
+  });
+}
+
+export function useNotificationSettings() {
+  return useQuery({
+    queryKey: keys.notificationSettings,
+    queryFn: () => api.get<{ settings: NotificationSettings; vapidPublicKey: string }>("/api/me/notifications/settings"),
+  });
+}
+
+export function useUpdateNotificationSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (patch: Partial<NotificationSettings>) => api.patch<NotificationSettings>("/api/me/notifications/settings", patch),
+    onSuccess: (settings) =>
+      qc.setQueryData<{ settings: NotificationSettings; vapidPublicKey: string }>(keys.notificationSettings, (old) =>
+        old ? { ...old, settings } : old,
+      ),
   });
 }

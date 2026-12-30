@@ -3,6 +3,7 @@ module github.com/fahmialfareza/family-tree/backend
 go 1.27.0
 
 require (
+	github.com/SherClockHolmes/webpush-go v1.4.0
 	github.com/cloudinary/cloudinary-go/v2 v2.16.1
 	github.com/coreos/go-oidc/v3 v3.21.0
 	github.com/gin-contrib/cors v1.7.11

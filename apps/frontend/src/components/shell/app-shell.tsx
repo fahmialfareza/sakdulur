@@ -7,6 +7,8 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { LogoMark } from "@/components/common/logo";
 import { ThemeToggle } from "@/components/common/preferences";
+import { NotificationBell } from "@/components/notifications/notification-bell";
+import { NotificationWatcher } from "@/components/notifications/notification-watcher";
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useMe } from "@/lib/api/hooks";
 import type { Me } from "@/lib/api/types";
@@ -87,7 +89,10 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
           <Link href="/app" className="flex items-center gap-2.5 px-1 font-display text-lg font-semibold">
             <LogoMark /> {t("brand")}
           </Link>
-          <ThemeToggle />
+          <div className="flex items-center gap-0.5">
+            <NotificationBell align="start" />
+            <ThemeToggle />
+          </div>
         </div>
         {me.trees.length > 0 ? <TreeSwitcher trees={me.trees} currentId={treeId} /> : null}
         {treeId ? <PersonSearch treeId={treeId} /> : null}
@@ -134,6 +139,7 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
           </Link>
           <div className="min-w-0 flex-1">{me.trees.length > 0 ? <TreeSwitcher trees={me.trees} currentId={treeId} compact /> : null}</div>
           {treeId ? <PersonSearch treeId={treeId} compact /> : null}
+          <NotificationBell className="size-9" />
           <UserMenu user={me.user} compact className="p-1" onSupport={() => setSupportOpen(true)} />
         </header>
 
@@ -209,6 +215,7 @@ export function AppShell({ initialMe, children }: { initialMe: Me; children: Rea
         ) : null}
       </div>
       <SupportDialog open={supportOpen} onOpenChange={setSupportOpen} />
+      <NotificationWatcher />
     </div>
   );
 }

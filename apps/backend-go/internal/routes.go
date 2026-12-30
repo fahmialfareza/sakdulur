@@ -133,5 +133,13 @@ func RegisterRoutes(rg *gin.Engine) {
 		me.PUT("/email", emails, changeEmail)
 		me.DELETE("", deleteMe)
 		me.GET("/export", exportMe)
+
+		// Notifications (notification_controller.go).
+		me.GET("/notifications", listNotifications)
+		me.POST("/notifications/read", readNotifications)
+		me.GET("/notifications/settings", getNotificationSettings)
+		me.PATCH("/notifications/settings", updateNotificationSettings)
+		me.POST("/push-subscriptions", addPushSubscription)
+		me.DELETE("/push-subscriptions", removePushSubscription)
 	}
 }

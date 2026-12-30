@@ -13,6 +13,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Field, PasswordInput } from "@/components/common/field";
 import { PageContainer, PageHeader, Section } from "@/components/common/page";
+import { NotificationSettingsSection } from "@/components/notifications/notification-settings";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -247,6 +248,8 @@ export function Account() {
           </div>
         </form>
       </Section>
+
+      <NotificationSettingsSection />
 
       <Section title={t("sessions")} description={t("sessionsHelp")}>
         <ul className="divide-y">
