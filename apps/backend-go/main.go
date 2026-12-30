@@ -20,7 +20,15 @@ func main() {
 	healthcheck := flag.Bool("healthcheck", false, "request /healthz on the local server and exit 0 (healthy) or 1")
 	cleanupPhotos := flag.Bool("cleanup-photos", false, "list Cloudinary photos no person refers to, then exit (add -apply to delete them)")
 	apply := flag.Bool("apply", false, "with -cleanup-photos: delete the orphaned photos")
+	vapidKeys := flag.Bool("vapid-keys", false, "print a new Web Push key pair (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY) and exit")
 	flag.Parse()
+
+	if *vapidKeys {
+		if err := app.GenerateVAPIDKeys(os.Stdout); err != nil {
+			fatal("vapid keys", err)
+		}
+		return
+	}
 
 	// Load .env file if present — only attempt when the file exists.
 	if _, err := os.Stat(".env"); err == nil {
@@ -111,6 +119,9 @@ func main() {
 	stop, stopSignals := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stopSignals()
 
+	// Birthday and death-anniversary reminders (internal/reminders.go).
+	app.StartReminders(stop)
+
 	serveErr := make(chan error, 1)
 	go func() {
 		slog.Info("listening", "port", port)
@@ -135,6 +146,7 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		slog.Error("graceful shutdown incomplete", "error", err)
 	}
+	app.WaitNotifications(shutdownCtx)
 	if err := app.ShutdownLangfuse(shutdownCtx); err != nil {
 		slog.Warn("langfuse shutdown error", "error", err)
 	}

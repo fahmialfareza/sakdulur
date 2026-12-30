@@ -11,6 +11,7 @@ import { Account } from "@/components/pages/account";
 import { Assistant } from "@/components/pages/assistant";
 import { FamiliesList } from "@/components/pages/families-list";
 import { Members } from "@/components/pages/members";
+import { Notifications } from "@/components/pages/notifications";
 import { OfflinePage } from "@/components/pages/offline-page";
 import { PeopleList } from "@/components/pages/people-list";
 import { TreeSettings } from "@/components/pages/tree-settings";
@@ -72,6 +73,12 @@ export function AccountPage() {
   const t = useTranslations("account");
   useTitle(t("title"));
   return <Account />;
+}
+
+export function NotificationsPage() {
+  const t = useTranslations("notifications");
+  useTitle(t("title"));
+  return <Notifications />;
 }
 
 /** Non-members get the not-found page: the API answers 404 for trees you do not belong to. */

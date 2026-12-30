@@ -9,6 +9,7 @@ import { createRoot } from "react-dom/client";
 import { createBrowserRouter, Navigate, Outlet, RouterProvider } from "react-router-dom";
 import { useDownloadToasts } from "@/components/native/download-toasts";
 import { confirmOtaUpdate } from "./native/native";
+import { registerServiceWorker } from "@/lib/offline";
 import { Providers } from "@/components/providers/providers";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,6 +27,8 @@ function Root() {
   useDownloadToasts();
   // The splash in index.html stays until the first screen is drawn.
   useEffect(() => document.getElementById("splash")?.remove(), []);
+  // The website's public/sw.js: the offline copy and Web Push (a no-op in the apps).
+  useEffect(registerServiceWorker, []);
   return (
     <Providers>
       <TooltipProvider delayDuration={300}>
@@ -68,6 +71,7 @@ const router = Sentry.wrapCreateBrowserRouterV7(createBrowserRouter)([
           { index: true, element: <A.AppHome /> },
           { path: "onboarding", element: <A.OnboardingPage /> },
           { path: "account", element: <A.AccountPage /> },
+          { path: "notifications", element: <A.NotificationsPage /> },
           {
             path: "t/:treeId",
             element: <A.TreeLayout />,

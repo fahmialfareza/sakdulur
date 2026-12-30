@@ -103,6 +103,7 @@ func createPerson(c *gin.Context) {
 		responseError(c, "Failed to create person", 500)
 		return
 	}
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, newPerson, 200)
 }
 
@@ -138,6 +139,7 @@ func updatePerson(c *gin.Context) {
 	if photoURL != "" && oldPhotoURL != "" && oldPhotoURL != photoURL {
 		deleteReplacedPhoto(currentAccess(c).TreeID, p.ID, oldPhotoURL)
 	}
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, updated, 200)
 }
 
@@ -232,5 +234,6 @@ func deletePersonById(c *gin.Context) {
 		responseError(c, "Person not found", 404)
 		return
 	}
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, p, 200)
 }

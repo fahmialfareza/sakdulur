@@ -52,9 +52,21 @@ export function EmptyState({
   );
 }
 
-export function Section({ title, description, children, className }: { title: string; description?: string; children: React.ReactNode; className?: string }) {
+export function Section({
+  id,
+  title,
+  description,
+  children,
+  className,
+}: {
+  id?: string;
+  title: string;
+  description?: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6", className)}>
+    <section id={id} className={cn("scroll-mt-6 rounded-2xl border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6", className)}>
       <div className="mb-4 space-y-1">
         <h2 className="font-display text-lg font-semibold">{title}</h2>
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}

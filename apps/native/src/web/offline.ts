@@ -10,9 +10,15 @@ export function registerServiceWorker() {
   navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch((err) => console.warn("offline copy unavailable", err));
 }
 
-/** Also drops the service worker's copies (code and photos). */
+/** Also drops the service worker's copies (code and photos), and this browser's Web Push subscription. */
 export async function clearOfflineData() {
   await device.clearOfflineData();
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration("/");
+    await (await reg?.pushManager?.getSubscription())?.unsubscribe();
+  } catch {
+    // no service worker or push support
+  }
   try {
     const names = await caches.keys();
     await Promise.all(names.filter((n) => n.startsWith("sakdulur-")).map((n) => caches.delete(n)));

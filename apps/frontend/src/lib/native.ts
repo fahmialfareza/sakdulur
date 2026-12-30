@@ -100,6 +100,31 @@ export async function shareLink(opts: { url: string; title?: string; text?: stri
   return "copied";
 }
 
+export type SystemNotificationPermission = "granted" | "denied" | "prompt";
+
+/** The apps' permission to show OS notifications (the notification plugin in apps/native); "denied" on the web. */
+export async function systemNotificationPermission(): Promise<SystemNotificationPermission> {
+  const tauri = tauriInternals();
+  if (!tauri) return "denied";
+  const granted = await tauri.invoke<boolean | null>("plugin:notification|is_permission_granted");
+  return granted === true ? "granted" : granted === false ? "denied" : "prompt";
+}
+
+/** Asks for the apps' OS notification permission (the system's prompt on macOS, iOS and Android 13+). */
+export async function requestSystemNotificationPermission(): Promise<SystemNotificationPermission> {
+  const tauri = tauriInternals();
+  if (!tauri) return "denied";
+  const state = await tauri.invoke<string>("plugin:notification|request_permission");
+  return state === "granted" ? "granted" : state === "denied" ? "denied" : "prompt";
+}
+
+/** Shows an OS notification from the apps (nothing on the web, where public/sw.js shows pushed ones). */
+export async function showSystemNotification(title: string, body: string) {
+  const tauri = tauriInternals();
+  if (!tauri) return;
+  await tauri.invoke("plugin:notification|notify", { options: { title, body } });
+}
+
 function tauriInternals() {
   return (window as unknown as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__;
 }

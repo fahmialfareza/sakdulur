@@ -27,6 +27,8 @@ browser ──► frontend (Cloudflare)  ──BACKEND_URL──►  Go API (Rai
 | `RESEND_API_KEY` | prod | Transactional email (verification, reset, invites) |
 | `EMAIL_FROM` | recommended | e.g. `Sakdulur <noreply@sakdulur.com>` on a domain verified in Resend |
 | `CLOUDINARY_URL` | for photos | `cloudinary://key:secret@cloud`; without it production rejects photo uploads |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | optional | Web Push notifications on the website. Generate once with `go run . -vapid-keys` (in `apps/backend-go`) and never rotate casually: browsers would have to turn notifications on again |
+| `VAPID_SUBJECT` | with VAPID | Contact for the push services, e.g. `mailto:support@sakdulur.com` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional | Enables "Continue with Google". Authorized redirect URI: `${API_BASE_URL}/api/auth/google/callback` |
 | `MOBILE_APP_SCHEME` | desktop/mobile apps | `com.fahmialfareza.sakdulur` — Google sign-in started in the app returns through this URL scheme |
 | `APPLE_CLIENT_IDS` | Sign in with Apple | Accepted token audiences: the app id `com.fahmialfareza.sakdulur` (iPhone/Mac sheet) and the Services ID below |

@@ -48,6 +48,7 @@ func createFamily(c *gin.Context) {
 		responseError(c, "Failed to create family", 500)
 		return
 	}
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, newF, 201)
 }
 
@@ -82,6 +83,7 @@ func renameFamily(c *gin.Context) {
 		responseError(c, "Family not found", 404)
 		return
 	}
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, f, 200)
 }
 
@@ -110,5 +112,6 @@ func deleteFamily(c *gin.Context) {
 		responseError(c, "Family not found", 404)
 		return
 	}
+	notifyTreeActivity(c, 1)
 	responseSuccess(c, f, 200)
 }
