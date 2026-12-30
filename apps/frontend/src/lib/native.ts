@@ -102,10 +102,30 @@ export async function shareLink(opts: { url: string; title?: string; text?: stri
 
 export type SystemNotificationPermission = "granted" | "denied" | "prompt";
 
-/** The apps' permission to show OS notifications (the notification plugin in apps/native); "denied" on the web. */
+const asPermission = (state: string | null | undefined): SystemNotificationPermission =>
+  state === "granted" ? "granted" : state === "denied" ? "denied" : "prompt";
+
+/**
+ * The Mac app's own notifications (plugin, UNUserNotificationCenter: a real permission prompt, banners while the app
+ * is in front, clicks open the page). Null when this build doesn't have them (older builds, `tauri dev`): the
+ * notification plugin then.
+ */
+async function macNotifications<T>(cmd: string, args?: Record<string, unknown>): Promise<T | null> {
+  const tauri = tauriInternals();
+  if (!tauri || nativePlatform() !== "macos") return null;
+  try {
+    return await tauri.invoke<T>(`plugin:sakdulur|${cmd}`, args);
+  } catch {
+    return null;
+  }
+}
+
+/** The apps' permission to show OS notifications; "denied" on the web. */
 export async function systemNotificationPermission(): Promise<SystemNotificationPermission> {
   const tauri = tauriInternals();
   if (!tauri) return "denied";
+  const mac = await macNotifications<string>("notification_permission");
+  if (mac) return asPermission(mac);
   const granted = await tauri.invoke<boolean | null>("plugin:notification|is_permission_granted");
   return granted === true ? "granted" : granted === false ? "denied" : "prompt";
 }
@@ -114,14 +134,23 @@ export async function systemNotificationPermission(): Promise<SystemNotification
 export async function requestSystemNotificationPermission(): Promise<SystemNotificationPermission> {
   const tauri = tauriInternals();
   if (!tauri) return "denied";
-  const state = await tauri.invoke<string>("plugin:notification|request_permission");
-  return state === "granted" ? "granted" : state === "denied" ? "denied" : "prompt";
+  const mac = await macNotifications<string>("notification_request");
+  if (mac) return asPermission(mac);
+  return asPermission(await tauri.invoke<string>("plugin:notification|request_permission"));
 }
 
 /** Shows an OS notification from the apps (nothing on the web, where public/sw.js shows pushed ones). */
-export async function showSystemNotification(title: string, body: string) {
+export async function showSystemNotification(title: string, body: string, open?: { url: string; id: string }) {
   const tauri = tauriInternals();
   if (!tauri) return;
+  if (nativePlatform() === "macos") {
+    try {
+      await tauri.invoke("plugin:sakdulur|notification_show", { title, body, url: open?.url, id: open?.id });
+      return;
+    } catch {
+      // An older build: the notification plugin.
+    }
+  }
   await tauri.invoke("plugin:notification|notify", { options: { title, body } });
 }
 
@@ -139,7 +168,7 @@ export async function registerNativePush(): Promise<NativePushRegistration> {
   return tauri.invoke<NativePushRegistration>("plugin:sakdulur|push_register");
 }
 
-/** The push notification the user tapped since the last call ({} when none). */
+/** The push notification (Mac app: notification) the user clicked since the last call ({} when none). */
 export async function takeOpenedPush(): Promise<{ url?: string; id?: string }> {
   const tauri = tauriInternals();
   if (!tauri) return {};

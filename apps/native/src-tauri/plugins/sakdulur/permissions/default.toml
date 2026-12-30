@@ -1,3 +1,3 @@
 [default]
-description = "Nothing by default: the app grants apple_authorize, push_opened, push_register, save_file and web_auth to its site explicitly."
+description = "Nothing by default: the app grants its commands to its site explicitly (capabilities/default.json) to its site explicitly."
 permissions = []

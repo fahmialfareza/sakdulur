@@ -16,6 +16,13 @@ extern "C" {
     fn sakdulur_web_auth(url: *const c_char, scheme: *const c_char, out_callback: *mut *mut c_char, out_error: *mut *mut c_char);
     // macos/SavePanel.swift. Runs on the main thread; the chosen path, strdup'ed, or null when cancelled.
     fn sakdulur_save_panel(dir: *const c_char, name: *const c_char) -> *mut c_char;
+    // macos/Notifications.swift. Permission codes: 1 granted, 2 denied, 0 not asked yet, -1 unavailable (no app
+    // bundle). permission and request block (request until the user answers the prompt): not on the main thread.
+    fn sakdulur_notifications_init();
+    fn sakdulur_notification_permission() -> i32;
+    fn sakdulur_notification_request() -> i32;
+    fn sakdulur_notification_show(title: *const c_char, body: *const c_char, url: *const c_char, id: *const c_char) -> i32;
+    fn sakdulur_notification_opened() -> *mut c_char;
     fn free(ptr: *mut std::ffi::c_void);
 }
 
@@ -66,4 +73,41 @@ pub fn choose_save_path(dir: &std::path::Path, name: &str) -> Option<std::path::
     let dir = std::ffi::CString::new(dir.to_string_lossy().as_bytes()).ok()?;
     let name = std::ffi::CString::new(name).ok()?;
     unsafe { take(sakdulur_save_panel(dir.as_ptr(), name.as_ptr())) }.map(std::path::PathBuf::from)
+}
+
+pub fn init_notifications() {
+    unsafe { sakdulur_notifications_init() }
+}
+
+fn permission_state(code: i32) -> Result<String, String> {
+    match code {
+        1 => Ok("granted".into()),
+        2 => Ok("denied".into()),
+        0 => Ok("prompt".into()),
+        _ => Err("unavailable".into()),
+    }
+}
+
+pub fn notification_permission() -> Result<String, String> {
+    permission_state(unsafe { sakdulur_notification_permission() })
+}
+
+pub fn notification_request() -> Result<String, String> {
+    permission_state(unsafe { sakdulur_notification_request() })
+}
+
+pub fn notification_show(title: &str, body: &str, url: &str, id: &str) -> Result<(), String> {
+    let c = |s: &str| std::ffi::CString::new(s.replace('\0', "")).map_err(|e| e.to_string());
+    let (title, body, url, id) = (c(title)?, c(body)?, c(url)?, c(id)?);
+    match unsafe { sakdulur_notification_show(title.as_ptr(), body.as_ptr(), url.as_ptr(), id.as_ptr()) } {
+        0 => Ok(()),
+        _ => Err("unavailable".into()),
+    }
+}
+
+/// The notification clicked since the last call.
+pub fn notification_opened() -> crate::PushOpened {
+    unsafe { take(sakdulur_notification_opened()) }
+        .and_then(|json| serde_json::from_str(&json).ok())
+        .unwrap_or_default()
 }

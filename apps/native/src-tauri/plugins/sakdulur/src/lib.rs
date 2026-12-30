@@ -19,8 +19,11 @@
 //!   returns `{ platform, token, sandbox }` for POST /api/me/devices. `sandbox` is true for iPhone builds signed for
 //!   development (their tokens only work with Apple's sandbox). Ask for the notification permission first (the
 //!   notification plugin). "unavailable" when the build has no push (an Android build without google-services.json).
-//! - `push_opened` (phones): the push notification the user tapped since the last call, `{ url, id }`, or `{}`.
-//!   iPhone pushes also show while the app is open; Android shows them itself then.
+//! - `push_opened` (phones and Mac): the push notification (Mac: notification) the user clicked since the last call,
+//!   `{ url, id }`, or `{}`. iPhone pushes also show while the app is open; Android shows them itself then.
+//! - `notification_permission`, `notification_request`, `notification_show { title, body, url?, id? }` (Mac):
+//!   OS notifications through UNUserNotificationCenter (macos/Notifications.swift), with the system's permission
+//!   prompt. "unavailable" elsewhere, and outside an app bundle (`tauri dev`): use the notification plugin there.
 
 use serde::{Deserialize, Serialize};
 use tauri::plugin::{Builder, TauriPlugin};
@@ -180,17 +183,63 @@ pub struct PushOpened {
 async fn push_opened<R: Runtime>(app: AppHandle<R>) -> Result<PushOpened, String> {
     #[cfg(mobile)]
     return mobile::push_opened(&app);
-    #[cfg(not(mobile))]
+    #[cfg(target_os = "macos")]
+    {
+        let _ = app;
+        return Ok(macos::notification_opened());
+    }
+    #[cfg(not(any(mobile, target_os = "macos")))]
     {
         let _ = app;
         Ok(PushOpened::default())
     }
 }
 
+#[tauri::command]
+async fn notification_permission() -> Result<String, String> {
+    #[cfg(target_os = "macos")]
+    return tauri::async_runtime::spawn_blocking(macos::notification_permission).await.map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "macos"))]
+    Err("unavailable".into())
+}
+
+#[tauri::command]
+async fn notification_request() -> Result<String, String> {
+    #[cfg(target_os = "macos")]
+    return tauri::async_runtime::spawn_blocking(macos::notification_request).await.map_err(|e| e.to_string())?;
+    #[cfg(not(target_os = "macos"))]
+    Err("unavailable".into())
+}
+
+#[tauri::command]
+async fn notification_show(title: String, body: String, url: Option<String>, id: Option<String>) -> Result<(), String> {
+    if title.len() > 1000 || body.len() > 4000 {
+        return Err("notification too long".into());
+    }
+    #[cfg(target_os = "macos")]
+    return macos::notification_show(&title, &body, url.as_deref().unwrap_or(""), id.as_deref().unwrap_or(""));
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (title, body, url, id);
+        Err("unavailable".into())
+    }
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("sakdulur")
-        .invoke_handler(tauri::generate_handler![apple_authorize, push_opened, push_register, save_file, web_auth])
+        .invoke_handler(tauri::generate_handler![
+            apple_authorize,
+            notification_permission,
+            notification_request,
+            notification_show,
+            push_opened,
+            push_register,
+            save_file,
+            web_auth
+        ])
         .setup(|_app, _api| {
+            #[cfg(target_os = "macos")]
+            macos::init_notifications();
             #[cfg(mobile)]
             mobile::register(_app, _api)?;
             Ok(())

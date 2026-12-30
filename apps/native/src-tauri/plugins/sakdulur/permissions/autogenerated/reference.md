@@ -1,6 +1,6 @@
 ## Default Permission
 
-Nothing by default: the app grants apple_authorize, push_opened, push_register, save_file and web_auth to its site explicitly.
+Nothing by default: the app grants its commands to its site explicitly (capabilities/default.json) to its site explicitly.
 
 ## Permission Table
 
@@ -33,6 +33,84 @@ Enables the apple_authorize command without any pre-configured scope.
 <td>
 
 Denies the apple_authorize command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:allow-notification-permission`
+
+</td>
+<td>
+
+Enables the notification_permission command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:deny-notification-permission`
+
+</td>
+<td>
+
+Denies the notification_permission command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:allow-notification-request`
+
+</td>
+<td>
+
+Enables the notification_request command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:deny-notification-request`
+
+</td>
+<td>
+
+Denies the notification_request command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:allow-notification-show`
+
+</td>
+<td>
+
+Enables the notification_show command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:deny-notification-show`
+
+</td>
+<td>
+
+Denies the notification_show command without any pre-configured scope.
 
 </td>
 </tr>
