@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { keys, useMarkNotificationsRead, useNotificationSettings, useNotifications, useUpdateNotificationSettings } from "@/lib/api/hooks";
 import { hasNativePush, showSystemNotification, takeOpenedPush, useNativePlatform } from "@/lib/native";
-import { refreshPushSubscription, registerDevicePush, useDevicePush, useNotificationText } from "@/lib/notifications";
+import { notificationHref, refreshPushSubscription, registerDevicePush, useDevicePush, useNotificationText } from "@/lib/notifications";
 import { openAppPage } from "@/lib/offline";
 
 // The last notification the app showed as an OS notification (its createdAt, in ms).
@@ -24,6 +24,8 @@ export function NotificationWatcher() {
   const platform = useNativePlatform();
   const isApp = platform !== "web";
   const phone = hasNativePush(platform);
+  // Where a clicked notification is reported back: phone pushes, and the Mac app's own notifications.
+  const reportsClicks = phone || platform === "macos";
   const devicePush = useDevicePush();
   const qc = useQueryClient();
   const router = useRouter();
@@ -53,8 +55,8 @@ export function NotificationWatcher() {
   const { mutate: markOneRead } = markRead;
 
   useEffect(() => {
-    if (!phone) return;
-    void registerDevicePush();
+    if (!reportsClicks) return;
+    if (phone) void registerDevicePush();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const openTapped = () =>
       void takeOpenedPush()
@@ -64,7 +66,7 @@ export function NotificationWatcher() {
           openAppPage(router, url);
         })
         .catch(() => undefined);
-    // A tap brings the app to the front; the phone may report the tap a moment after that.
+    // A click brings the app to the front; the system may report it a moment after that.
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
       openTapped();
@@ -73,11 +75,14 @@ export function NotificationWatcher() {
     };
     openTapped();
     document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
     return () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
     };
-  }, [phone, router, markOneRead]);
+  }, [phone, reportsClicks, router, markOneRead]);
+
   useEffect(() => {
     const sw = typeof navigator !== "undefined" ? navigator.serviceWorker : undefined;
     if (!sw) return;
@@ -107,7 +112,7 @@ export function NotificationWatcher() {
     // Pushes already reach this phone (also while the app is open); until that is known, show nothing.
     if (phone && devicePush !== false) return;
     for (const n of fresh.reverse()) {
-      void showSystemNotification(n.data.treeName || "Sakdulur", text(n)).catch(() => undefined);
+      void showSystemNotification(n.data.treeName || "Sakdulur", text(n), { url: notificationHref(n), id: n.id }).catch(() => undefined);
     }
   }, [data, isApp, phone, devicePush, text]);
 

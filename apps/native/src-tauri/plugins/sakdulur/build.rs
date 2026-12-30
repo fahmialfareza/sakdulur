@@ -1,4 +1,13 @@
-const COMMANDS: &[&str] = &["apple_authorize", "push_opened", "push_register", "save_file", "web_auth"];
+const COMMANDS: &[&str] = &[
+    "apple_authorize",
+    "notification_permission",
+    "notification_request",
+    "notification_show",
+    "push_opened",
+    "push_register",
+    "save_file",
+    "web_auth",
+];
 
 fn main() {
     tauri_plugin::Builder::new(COMMANDS).ios_path("ios").android_path("android").build();
@@ -8,7 +17,7 @@ fn main() {
 }
 
 /// macOS has no Tauri plugin bridge for Swift: compile macos/*.swift (Sign in with Apple, browser sign-in, the Save
-/// panel) into a static library that src/macos.rs calls through C (the approach Malanghub uses).
+/// panel, notifications) into a static library that src/macos.rs calls through C (the approach Malanghub uses).
 fn compile_macos_apple_sign_in() {
     use std::process::Command;
     let out_dir = std::env::var("OUT_DIR").unwrap();
@@ -18,7 +27,7 @@ fn compile_macos_apple_sign_in() {
         Ok("x86_64") => "x86_64-apple-macos13.0",
         _ => "arm64-apple-macos13.0",
     };
-    let sources: Vec<String> = ["AppleSignIn.swift", "WebAuth.swift", "SavePanel.swift"]
+    let sources: Vec<String> = ["AppleSignIn.swift", "WebAuth.swift", "SavePanel.swift", "Notifications.swift"]
         .iter()
         .map(|file| {
             println!("cargo:rerun-if-changed=macos/{file}");
@@ -41,4 +50,5 @@ fn compile_macos_apple_sign_in() {
     println!("cargo:rustc-link-lib=static=SakdulurAppleSignIn");
     println!("cargo:rustc-link-lib=framework=AuthenticationServices");
     println!("cargo:rustc-link-lib=framework=AppKit");
+    println!("cargo:rustc-link-lib=framework=UserNotifications");
 }

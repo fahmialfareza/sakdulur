@@ -1,0 +1,1 @@
+• Mac: notifications now show up, after you allow them in Account › Notifications. Click one to open the page
