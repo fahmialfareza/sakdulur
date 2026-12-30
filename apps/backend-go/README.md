@@ -28,6 +28,9 @@ Go backend implementation using Gin framework, maintaining API compatibility wit
   with `go run . -vapid-keys`; `VAPID_SUBJECT` is a `mailto:` or https contact, default `https://sakdulur.com`).
   Without them notifications only appear in the app's inbox. Birthday and death-anniversary reminders are made from
   08:00 in each user's time zone (checked every 15 minutes; safe with several instances)
+- `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY`, `APNS_TOPIC` - Push to the iOS app through APNs (a `.p8` key with
+  Apple Push Notifications service; the topic is the bundle id). `FCM_SERVICE_ACCOUNT_JSON` - Push to the Android app
+  through FCM HTTP v1 (a Firebase service account). Each is off when unset; the apps register tokens at `/api/me/devices`
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` - Enable Google sign-in (redirect URI `${API_BASE_URL}/api/auth/google/callback`)
 - `REDIS_URL` - Redis connection URL for rate limiting and caching (e.g., `redis://localhost:6379`)
 - `NEW_RELIC_APP_NAME` - Application name for New Relic APM

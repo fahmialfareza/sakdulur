@@ -369,3 +369,34 @@ func TestSendPushRequest(t *testing.T) {
 		t.Errorf("headers: %v", got.Header)
 	}
 }
+
+// Changes made at the same moment still join one notification (the advisory lock in addTreeActivity).
+func TestTreeActivityGroupingIsConcurrencySafe(t *testing.T) {
+	resetDB(t)
+	var wg sync.WaitGroup
+	created := make(chan bool, 20)
+	for range 20 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, c, err := addTreeActivity(context.Background(), alice, treeA, bob, NotificationData{TreeName: "A", ActorName: bob}, 1)
+			if err != nil {
+				t.Error(err)
+			}
+			created <- c
+		}()
+	}
+	wg.Wait()
+	close(created)
+	n := 0
+	for c := range created {
+		if c {
+			n++
+		}
+	}
+	var rows []struct{ Count int }
+	DB.Raw("SELECT count FROM notifications WHERE user_id = ?", alice).Scan(&rows)
+	if n != 1 || len(rows) != 1 || rows[0].Count != 20 {
+		t.Fatalf("created %d, rows %+v; want one notification counting 20", n, rows)
+	}
+}

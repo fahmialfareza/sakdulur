@@ -164,3 +164,42 @@ func removePushSubscription(c *gin.Context) {
 	}
 	responseSuccess(c, true, 200)
 }
+
+// POST /api/me/devices {platform: "ios"|"android", token, sandbox?}: the phone app's push token, for this session.
+func addDeviceToken(c *gin.Context) {
+	var body struct {
+		Platform string `json:"platform"`
+		Token    string `json:"token"`
+		Sandbox  bool   `json:"sandbox"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil || !validDeviceToken(body.Platform, body.Token) {
+		responseError(c, "Invalid device token", 400)
+		return
+	}
+	user := currentUser(c)
+	if !limitByKey(c, "device-token:"+user.ID, 30, time.Hour) {
+		return
+	}
+	sandbox := body.Platform == "ios" && body.Sandbox
+	if err := saveDeviceTokenRepo(c, user.ID, currentSessionID(c), body.Platform, body.Token, sandbox); err != nil {
+		abortServerError(c, err)
+		return
+	}
+	responseSuccess(c, true, 201)
+}
+
+// DELETE /api/me/devices {token}
+func removeDeviceToken(c *gin.Context) {
+	var body struct {
+		Token string `json:"token"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil || body.Token == "" || len(body.Token) > 4096 {
+		responseError(c, "Invalid request body", 400)
+		return
+	}
+	if err := deleteDeviceTokenRepo(c, currentUser(c).ID, body.Token); err != nil {
+		abortServerError(c, err)
+		return
+	}
+	responseSuccess(c, true, 200)
+}

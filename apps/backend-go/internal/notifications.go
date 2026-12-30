@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
+	"gorm.io/gorm"
 )
 
 // Notifications (migration 00019)
@@ -115,13 +116,17 @@ func WaitNotifications(ctx context.Context) {
 // createNotification adds one notification. With a dedupe key it is made at most once (created=false when it
 // already existed).
 func createNotification(ctx context.Context, userID, treeID, actorID string, kind NotificationKind, data NotificationData, count int, dedupeKey string) (string, bool, error) {
+	return insertNotification(DB.WithContext(ctx), userID, treeID, actorID, kind, data, count, dedupeKey)
+}
+
+func insertNotification(db *gorm.DB, userID, treeID, actorID string, kind NotificationKind, data NotificationData, count int, dedupeKey string) (string, bool, error) {
 	raw, err := json.Marshal(data)
 	if err != nil {
 		return "", false, err
 	}
 	id := uuid.Must(uuid.NewV7()).String()
 	var ids []string
-	err = DB.WithContext(ctx).Raw(`
+	err = db.Raw(`
 		INSERT INTO notifications (id, user_id, tree_id, actor_id, kind, data, count, dedupe_key)
 		VALUES (?, ?, ?, ?, ?, ?::jsonb, ?, ?)
 		ON CONFLICT (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING
@@ -139,29 +144,39 @@ const activityGroupWindow = time.Hour
 
 // addTreeActivity counts changes into the recipient's open tree_activity notification for this actor and tree,
 // or starts a new one (created=true: only then is it pushed, so a busy editor sends one push, not dozens).
-func addTreeActivity(ctx context.Context, userID, treeID, actorID string, data NotificationData, changes int) (string, bool, error) {
+// Quick successive changes are handled at the same time; a transaction-scoped advisory lock per recipient, tree
+// and actor makes them join one notification, also across API instances.
+func addTreeActivity(ctx context.Context, userID, treeID, actorID string, data NotificationData, changes int) (id string, created bool, err error) {
 	raw, err := json.Marshal(data)
 	if err != nil {
 		return "", false, err
 	}
-	var ids []string
-	err = DB.WithContext(ctx).Raw(`
-		UPDATE notifications SET count = count + ?, data = ?::jsonb, updated_at = now()
-		WHERE id = (
-			SELECT id FROM notifications
-			WHERE user_id = ? AND tree_id = ? AND actor_id = ? AND kind = ? AND read_at IS NULL AND updated_at > ?
-			ORDER BY updated_at DESC LIMIT 1
-		)
-		RETURNING id`,
-		changes, string(raw), userID, treeID, actorID, string(KindTreeActivity), time.Now().Add(-activityGroupWindow)).
-		Scan(&ids).Error
-	if err != nil {
-		return "", false, err
-	}
-	if len(ids) > 0 {
-		return ids[0], false, nil
-	}
-	return createNotification(ctx, userID, treeID, actorID, KindTreeActivity, data, changes, "")
+	err = DB.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtextextended(?, 0))`, "activity:"+userID+":"+treeID+":"+actorID).Error; err != nil {
+			return err
+		}
+		var ids []string
+		err := tx.Raw(`
+			UPDATE notifications SET count = count + ?, data = ?::jsonb, updated_at = now()
+			WHERE id = (
+				SELECT id FROM notifications
+				WHERE user_id = ? AND tree_id = ? AND actor_id = ? AND kind = ? AND read_at IS NULL AND updated_at > ?
+				ORDER BY updated_at DESC LIMIT 1
+			)
+			RETURNING id`,
+			changes, string(raw), userID, treeID, actorID, string(KindTreeActivity), time.Now().Add(-activityGroupWindow)).
+			Scan(&ids).Error
+		if err != nil {
+			return err
+		}
+		if len(ids) > 0 {
+			id = ids[0]
+			return nil
+		}
+		id, created, err = insertNotification(tx, userID, treeID, actorID, KindTreeActivity, data, changes, "")
+		return err
+	})
+	return id, created, err
 }
 
 type notificationRow struct {

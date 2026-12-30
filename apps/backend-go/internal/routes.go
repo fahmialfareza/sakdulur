@@ -141,5 +141,7 @@ func RegisterRoutes(rg *gin.Engine) {
 		me.PATCH("/notifications/settings", updateNotificationSettings)
 		me.POST("/push-subscriptions", addPushSubscription)
 		me.DELETE("/push-subscriptions", removePushSubscription)
+		me.POST("/devices", addDeviceToken)
+		me.DELETE("/devices", removeDeviceToken)
 	}
 }
