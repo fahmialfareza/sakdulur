@@ -1,13 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 import { api } from "@/lib/api/client";
 import type { AppNotification } from "@/lib/api/types";
+import { registerNativePush, systemNotificationPermission } from "@/lib/native";
 
 // Notifications: the inbox text and links (the API's push messages are written the same way, in the Go backend's
-// notifications.go), and Web Push on the website (public/sw.js shows what the API pushes). The apps show new
-// inbox items as OS notifications instead (notification-watcher.tsx).
+// notifications.go), Web Push on the website (public/sw.js shows what the API pushes), and the phone apps' pushes
+// (APNs / Firebase, registerDevicePush). The desktop apps show new inbox items as OS notifications instead
+// (notification-watcher.tsx).
 
 /** The app page a notification opens. */
 export function notificationHref(n: AppNotification): string {
@@ -161,4 +163,42 @@ export async function dropPushSubscription() {
   } catch {
     // ignore
   }
+}
+
+// ---- Phone apps (iPhone and Android) ----
+
+/**
+ * Hands the phone's push token to the API (POST /api/me/devices) for this session; signing out removes it with the
+ * session. Only once the user allowed notifications. Resolves whether pushes now reach this phone.
+ */
+export async function registerDevicePush(): Promise<boolean> {
+  let on = false;
+  try {
+    if ((await systemNotificationPermission()) === "granted") {
+      await api.post("/api/me/devices", await registerNativePush());
+      on = true;
+    }
+  } catch {
+    // A build without push, offline, or push is off on the server: the app shows notifications while it runs.
+  }
+  setDevicePush(on);
+  return on;
+}
+
+// Whether this phone gets pushes: null until registerDevicePush has answered.
+let devicePush: boolean | null = null;
+const devicePushListeners = new Set<() => void>();
+
+function setDevicePush(on: boolean) {
+  devicePush = on;
+  devicePushListeners.forEach((l) => l());
+}
+
+function subscribeDevicePush(listener: () => void) {
+  devicePushListeners.add(listener);
+  return () => devicePushListeners.delete(listener);
+}
+
+export function useDevicePush(): boolean | null {
+  return useSyncExternalStore(subscribeDevicePush, () => devicePush, () => null);
 }

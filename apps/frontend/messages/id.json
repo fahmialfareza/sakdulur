@@ -499,6 +499,7 @@
     "pushTurnedOff": "Notifikasi dimatikan untuk browser ini.",
     "appTitle": "Notifikasi di perangkat ini",
     "appHelp": "Sakdulur menampilkan notifikasi baru selama aplikasi terbuka.",
+    "appPhoneHelp": "Sakdulur mengirim notifikasi baru ke ponsel ini, bahkan saat aplikasi tertutup.",
     "appDenied": "Notifikasi Sakdulur sedang mati. Aktifkan di pengaturan perangkat Anda.",
     "allow": "Izinkan",
     "on": "Aktif",

@@ -4,3 +4,5 @@
 /tauri.build.gradle.kts
 /proguard-tauri.pro
 /tauri.properties
+# Firebase configuration for push notifications (see build.gradle.kts).
+/google-services.json

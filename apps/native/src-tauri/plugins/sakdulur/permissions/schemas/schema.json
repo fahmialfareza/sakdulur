@@ -307,6 +307,30 @@
           "markdownDescription": "Denies the apple_authorize command without any pre-configured scope."
         },
         {
+          "description": "Enables the push_opened command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-push-opened",
+          "markdownDescription": "Enables the push_opened command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the push_opened command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-push-opened",
+          "markdownDescription": "Denies the push_opened command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the push_register command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-push-register",
+          "markdownDescription": "Enables the push_register command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the push_register command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-push-register",
+          "markdownDescription": "Denies the push_register command without any pre-configured scope."
+        },
+        {
           "description": "Enables the save_file command without any pre-configured scope.",
           "type": "string",
           "const": "allow-save-file",
@@ -331,10 +355,10 @@
           "markdownDescription": "Denies the web_auth command without any pre-configured scope."
         },
         {
-          "description": "Nothing by default: the app grants apple_authorize, save_file and web_auth to its site explicitly.",
+          "description": "Nothing by default: the app grants apple_authorize, push_opened, push_register, save_file and web_auth to its site explicitly.",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Nothing by default: the app grants apple_authorize, save_file and web_auth to its site explicitly."
+          "markdownDescription": "Nothing by default: the app grants apple_authorize, push_opened, push_register, save_file and web_auth to its site explicitly."
         }
       ]
     }

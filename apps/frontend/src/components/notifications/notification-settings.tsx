@@ -12,12 +12,13 @@ import { errorMessage } from "@/lib/api/client";
 import { useNotificationSettings, useUpdateNotificationSettings } from "@/lib/api/hooks";
 import type { NotificationSettings } from "@/lib/api/types";
 import {
+  hasNativePush,
   requestSystemNotificationPermission,
   systemNotificationPermission,
   useNativePlatform,
   type SystemNotificationPermission,
 } from "@/lib/native";
-import { disablePush, enablePush, pushState, type PushState } from "@/lib/notifications";
+import { disablePush, enablePush, pushState, registerDevicePush, useDevicePush, type PushState } from "@/lib/notifications";
 
 type Category = keyof Omit<NotificationSettings, "timezone">;
 const CATEGORIES: Category[] = ["activity", "membership", "invites", "reminders"];
@@ -124,9 +125,11 @@ function WebDevice({ vapidPublicKey, loaded }: { vapidPublicKey: string; loaded:
   );
 }
 
-/** The apps: permission to show OS notifications (shown while the app runs). */
+/** The apps: permission to show OS notifications (pushed to phones, shown by desktop apps while they run). */
 function AppDevice() {
   const t = useTranslations("notifications");
+  const phone = hasNativePush(useNativePlatform());
+  const devicePush = useDevicePush();
   const [permission, setPermission] = useState<SystemNotificationPermission | null>(null);
   useEffect(() => {
     systemNotificationPermission()
@@ -134,7 +137,7 @@ function AppDevice() {
       .catch(() => setPermission("denied"));
   }, []);
   return (
-    <DeviceRow title={t("appTitle")} help={permission === "denied" ? t("appDenied") : t("appHelp")}>
+    <DeviceRow title={t("appTitle")} help={permission === "denied" ? t("appDenied") : phone && devicePush ? t("appPhoneHelp") : t("appHelp")}>
       {permission === "granted" ? (
         <Badge variant="secondary">{t("on")}</Badge>
       ) : permission === "prompt" ? (
@@ -142,7 +145,10 @@ function AppDevice() {
           size="sm"
           onClick={() =>
             requestSystemNotificationPermission()
-              .then(setPermission)
+              .then((state) => {
+                setPermission(state);
+                if (phone && state === "granted") void registerDevicePush();
+              })
               .catch((err) => toast.error(errorMessage(err)))
           }
         >

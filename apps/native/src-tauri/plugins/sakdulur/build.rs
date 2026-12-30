@@ -1,4 +1,4 @@
-const COMMANDS: &[&str] = &["apple_authorize", "save_file", "web_auth"];
+const COMMANDS: &[&str] = &["apple_authorize", "push_opened", "push_register", "save_file", "web_auth"];
 
 fn main() {
     tauri_plugin::Builder::new(COMMANDS).ios_path("ios").android_path("android").build();

@@ -18,10 +18,11 @@ device), and app changes ship with store releases, not with website deploys.
 | Other sites (Google sign-in, WhatsApp, mailto) and the website's Privacy/Terms open outside the window | `src-tauri/src/lib.rs` (`on_navigation`, `on_new_window`) |
 | Downloads (exports) saved to the Downloads folder; on the Mac where the Save panel says (the App Store sandbox only allows user-chosen files) | `lib.rs` (`on_download`), plugin `choose_save_path` |
 | Native touches (share sheet, Android back, `native-app` CSS classes, Apple sheet, saving on phones) | `frontend/src/lib/native.ts`, `components/providers/native-bridge.tsx`, `src-tauri/plugins/sakdulur` |
+| Notifications: OS notifications while the desktop apps run (notification plugin); pushes to the phones while closed (APNs on iPhone, Firebase on Android: plugin `push_register` / `push_opened`, token sent to `POST /api/me/devices`). Android builds need `gen/android/app/google-services.json` (git-ignored; iCloud `Reza/Projects/Sakdulur/Credentials`), else they build without push | `frontend/src/components/notifications/notification-watcher.tsx`, `frontend/src/lib/notifications.ts`, plugin `ios/Sources/Push.swift`, `android/.../PushMessagingService.kt` |
 
 `src-tauri/src/lib.rs` sets `window.__SAKDULUR_APP__ = { client, site }` on every page, which is how the app (and
-`nativePlatform()`) knows the platform. The app's only IPC is the local plugin's `apple_authorize`, `web_auth` and `save_file`
-(`capabilities/default.json`).
+`nativePlatform()`) knows the platform. The app's only IPC is the local plugin's `apple_authorize`, `web_auth`, `save_file`, `push_register` and
+`push_opened`, and the notification plugin's permission and `notify` commands (`capabilities/default.json`).
 
 Three `apps/frontend` modules talk to the website's server, and the app replaces them (a Vite resolve plugin in
 `vite.config.ts`, so `./client` imports are caught too): `lib/api/client.ts`, `lib/native.ts`, `lib/offline.ts`.

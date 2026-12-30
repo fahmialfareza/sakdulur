@@ -1,6 +1,6 @@
 ## Default Permission
 
-Nothing by default: the app grants apple_authorize, save_file and web_auth to its site explicitly.
+Nothing by default: the app grants apple_authorize, push_opened, push_register, save_file and web_auth to its site explicitly.
 
 ## Permission Table
 
@@ -33,6 +33,58 @@ Enables the apple_authorize command without any pre-configured scope.
 <td>
 
 Denies the apple_authorize command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:allow-push-opened`
+
+</td>
+<td>
+
+Enables the push_opened command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:deny-push-opened`
+
+</td>
+<td>
+
+Denies the push_opened command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:allow-push-register`
+
+</td>
+<td>
+
+Enables the push_register command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`sakdulur:deny-push-register`
+
+</td>
+<td>
+
+Denies the push_register command without any pre-configured scope.
 
 </td>
 </tr>

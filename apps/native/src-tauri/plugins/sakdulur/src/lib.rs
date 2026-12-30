@@ -15,6 +15,12 @@
 //!   them); pictures go to the Gallery (Pictures/Sakdulur), other files to Downloads. iPhone: pictures only, to
 //!   Photos (other files are ordinary downloads, saved to Files › Sakdulur by the app). Returns the name it was
 //!   saved as and `location`: "gallery", "downloads", "photos", or "device" (Android 7–9: the app's own folder).
+//! - `push_register` (phones): registers the app for push (APNs on iPhone, Firebase Cloud Messaging on Android) and
+//!   returns `{ platform, token, sandbox }` for POST /api/me/devices. `sandbox` is true for iPhone builds signed for
+//!   development (their tokens only work with Apple's sandbox). Ask for the notification permission first (the
+//!   notification plugin). "unavailable" when the build has no push (an Android build without google-services.json).
+//! - `push_opened` (phones): the push notification the user tapped since the last call, `{ url, id }`, or `{}`.
+//!   iPhone pushes also show while the app is open; Android shows them itself then.
 
 use serde::{Deserialize, Serialize};
 use tauri::plugin::{Builder, TauriPlugin};
@@ -141,9 +147,49 @@ async fn save_file<R: Runtime>(app: AppHandle<R>, name: String, mime: String, da
     }
 }
 
+#[derive(Debug, Serialize, Deserialize)]
+pub struct PushRegistration {
+    pub platform: String,
+    pub token: String,
+    #[serde(default)]
+    pub sandbox: bool,
+}
+
+#[tauri::command]
+async fn push_register<R: Runtime>(app: AppHandle<R>) -> Result<PushRegistration, String> {
+    #[cfg(mobile)]
+    return tauri::async_runtime::spawn_blocking(move || mobile::push_register(&app))
+        .await
+        .map_err(|e| e.to_string())?;
+    #[cfg(not(mobile))]
+    {
+        let _ = app;
+        Err("unavailable".into())
+    }
+}
+
+#[derive(Debug, Serialize, Deserialize, Default)]
+pub struct PushOpened {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub url: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub id: Option<String>,
+}
+
+#[tauri::command]
+async fn push_opened<R: Runtime>(app: AppHandle<R>) -> Result<PushOpened, String> {
+    #[cfg(mobile)]
+    return mobile::push_opened(&app);
+    #[cfg(not(mobile))]
+    {
+        let _ = app;
+        Ok(PushOpened::default())
+    }
+}
+
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     Builder::new("sakdulur")
-        .invoke_handler(tauri::generate_handler![apple_authorize, save_file, web_auth])
+        .invoke_handler(tauri::generate_handler![apple_authorize, push_opened, push_register, save_file, web_auth])
         .setup(|_app, _api| {
             #[cfg(mobile)]
             mobile::register(_app, _api)?;

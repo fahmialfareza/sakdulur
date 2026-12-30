@@ -125,6 +125,27 @@ export async function showSystemNotification(title: string, body: string) {
   await tauri.invoke("plugin:notification|notify", { options: { title, body } });
 }
 
+/** Phone apps get pushes from the API (APNs / Firebase, the app's plugin) while they are closed. */
+export function hasNativePush(platform: Platform) {
+  return platform === "ios" || platform === "android";
+}
+
+export type NativePushRegistration = { platform: "ios" | "android"; token: string; sandbox: boolean };
+
+/** The phone's push token, for POST /api/me/devices. Ask for the notification permission first. */
+export async function registerNativePush(): Promise<NativePushRegistration> {
+  const tauri = tauriInternals();
+  if (!tauri) throw new Error("unavailable");
+  return tauri.invoke<NativePushRegistration>("plugin:sakdulur|push_register");
+}
+
+/** The push notification the user tapped since the last call ({} when none). */
+export async function takeOpenedPush(): Promise<{ url?: string; id?: string }> {
+  const tauri = tauriInternals();
+  if (!tauri) return {};
+  return tauri.invoke<{ url?: string; id?: string }>("plugin:sakdulur|push_opened");
+}
+
 function tauriInternals() {
   return (window as unknown as { __TAURI_INTERNALS__?: TauriInternals }).__TAURI_INTERNALS__;
 }

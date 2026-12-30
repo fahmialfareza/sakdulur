@@ -27,7 +27,7 @@ struct SaveFileArgs: Decodable {
 
 // Native pieces of the Sakdulur app (see ../src/lib.rs): Sign in with Apple (Apple's sheet over the app), browser
 // sign-in in an ASWebAuthenticationSession sheet, saving exported pictures to Photos, and an in-app browser sheet for
-// the site's public pages (Privacy, Terms), called from the app's Rust code.
+// the site's public pages (Privacy, Terms), called from the app's Rust code; push notifications in Push.swift.
 class SakdulurPlugin: Plugin, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding,
   ASWebAuthenticationPresentationContextProviding
 {
@@ -107,6 +107,29 @@ class SakdulurPlugin: Plugin, ASAuthorizationControllerDelegate, ASAuthorization
         }
       }
     }
+  }
+
+  // Push notifications (Push.swift). Wraps the notification plugin's delegate as early as possible, so a push tapped
+  // to launch the app is not missed.
+  override init() {
+    super.init()
+    if Thread.isMainThread {
+      PushCenter.shared.install()
+    } else {
+      DispatchQueue.main.async { PushCenter.shared.install() }
+    }
+  }
+
+  override public func load(webview _: WKWebView) {
+    PushCenter.shared.install()
+  }
+
+  @objc public func pushRegister(_ invoke: Invoke) throws {
+    PushCenter.shared.register(invoke)
+  }
+
+  @objc public func pushOpened(_ invoke: Invoke) throws {
+    PushCenter.shared.takeOpened(invoke)
   }
 
   @objc public func openInAppBrowser(_ invoke: Invoke) throws {
