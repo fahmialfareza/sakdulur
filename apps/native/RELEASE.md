@@ -117,6 +117,7 @@ Android (Google Play):
 | `ANDROID_KEYSTORE_PASSWORD` | from `sakdulur-upload-key.txt` next to it |
 | `ANDROID_KEY_ALIAS` | `sakdulur-upload` |
 | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Play Console service account key (JSON) with release access to the app |
+| `GOOGLE_SERVICES_JSON_BASE64` | base64 of the Firebase project's `google-services.json` (iCloud `Reza/Projects/Sakdulur/Credentials`), for push notifications; written to `gen/android/app/` (git-ignored, the repository is public) |
 
 Apple (App Store and Mac App Store):
 
@@ -125,7 +126,7 @@ Apple (App Store and Mac App Store):
 | `APPLE_TEAM_ID` | `7FCMB3QMK7` |
 | `APPLE_DISTRIBUTION_CERTIFICATE_BASE64` / `_PASSWORD` | "Apple Distribution: Fahmi Alfareza" exported from Keychain as `.p12` |
 | `APPLE_KEYCHAIN_PASSWORD` | any strong value; only `verify-release-secrets.yml` uses it (the release jobs make a random one) |
-| `IOS_PROVISIONING_PROFILE_BASE64` | iOS **App Store** profile for `com.fahmialfareza.sakdulur` (`.mobileprovision`) |
+| `IOS_PROVISIONING_PROFILE_BASE64` | iOS **App Store** profile for `com.fahmialfareza.sakdulur` (`.mobileprovision`), made after Push Notifications was enabled on the App ID (the app's `aps-environment` entitlement) |
 | `MACOS_PROVISIONING_PROFILE_BASE64` | **Mac App Store** profile for `com.fahmialfareza.sakdulur` (`.provisionprofile`) |
 | `MACOS_APP_SIGNING_IDENTITY` | `Apple Distribution: Fahmi Alfareza (7FCMB3QMK7)` |
 | `MACOS_INSTALLER_CERTIFICATE_BASE64` / `_PASSWORD` | "3rd Party Mac Developer Installer: Fahmi Alfareza" as `.p12` |

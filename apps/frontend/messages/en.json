@@ -499,6 +499,7 @@
     "pushTurnedOff": "Notifications turned off for this browser.",
     "appTitle": "Notifications on this device",
     "appHelp": "Sakdulur shows new notifications while the app is open.",
+    "appPhoneHelp": "Sakdulur sends new notifications to this phone, even when the app is closed.",
     "appDenied": "Notifications are off for Sakdulur. Turn them on in your device's settings.",
     "allow": "Allow",
     "on": "On",

@@ -112,3 +112,9 @@ dependencies {
 }
 
 apply(from = file("tauri.build.gradle.kts"))
+
+// Push notifications need the Firebase project's google-services.json here (git-ignored: the repository is public;
+// the release workflow writes it from the GOOGLE_SERVICES_JSON_BASE64 secret). Without it the app builds without push.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}

@@ -2,11 +2,13 @@ package com.fahmialfareza.sakdulur.plugin
 
 import android.app.Activity
 import android.content.ContentValues
+import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.util.Base64
+import android.webkit.WebView
 import androidx.browser.customtabs.CustomTabsIntent
 import app.tauri.annotation.Command
 import app.tauri.annotation.InvokeArg
@@ -14,6 +16,7 @@ import app.tauri.annotation.TauriPlugin
 import app.tauri.plugin.Invoke
 import app.tauri.plugin.JSObject
 import app.tauri.plugin.Plugin
+import com.google.firebase.messaging.FirebaseMessaging
 import java.io.File
 
 @InvokeArg
@@ -34,9 +37,57 @@ class SaveFileArgs {
  * - saveFile: downloads, which Android web views ignore; the site hands the file over. Pictures go to the
  *   Gallery (Pictures/Sakdulur), other files to Downloads (MediaStore, no storage permission; a taken name
  *   gets " (1)" etc.)
+ * - pushRegister / pushOpened: push notifications from the API (Firebase Cloud Messaging, PushMessagingService)
  */
 @TauriPlugin
 class SakdulurPlugin(private val activity: Activity) : Plugin(activity) {
+    // The push notification the user tapped to open the app, until the app asks for it (pushOpened).
+    @Volatile
+    private var opened: JSObject? = null
+
+    override fun load(webView: WebView) {
+        Push.ensureChannel(activity)
+        takeOpened(activity.intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        takeOpened(intent)
+    }
+
+    private fun takeOpened(intent: Intent?) {
+        val url = intent?.getStringExtra(Push.EXTRA_URL) ?: return
+        val tapped = JSObject().put("url", url)
+        intent.getStringExtra(Push.EXTRA_ID)?.let { tapped.put("id", it) }
+        intent.removeExtra(Push.EXTRA_URL)
+        intent.removeExtra(Push.EXTRA_ID)
+        opened = tapped
+    }
+
+    @Command
+    fun pushOpened(invoke: Invoke) {
+        val tapped = opened
+        opened = null
+        invoke.resolve(tapped ?: JSObject())
+    }
+
+    // The FCM token for POST /api/me/devices. "unavailable" when the build has no Firebase configuration.
+    @Command
+    fun pushRegister(invoke: Invoke) {
+        val messaging = try {
+            FirebaseMessaging.getInstance()
+        } catch (e: Exception) {
+            invoke.reject("unavailable")
+            return
+        }
+        messaging.token.addOnCompleteListener { task ->
+            val token = if (task.isSuccessful) task.result else null
+            if (token.isNullOrEmpty()) {
+                invoke.reject(task.exception?.message ?: "push registration failed")
+            } else {
+                invoke.resolve(JSObject().put("platform", "android").put("token", token).put("sandbox", false))
+            }
+        }
+    }
 
     @Command
     fun openInAppBrowser(invoke: Invoke) {

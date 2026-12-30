@@ -42,3 +42,11 @@ pub fn open_in_app_browser<R: Runtime>(app: &AppHandle<R>, url: &str) -> Result<
 pub fn save_file<R: Runtime>(app: &AppHandle<R>, args: crate::SaveFile) -> Result<crate::SavedFile, String> {
     call(app, "saveFile", args)
 }
+
+pub fn push_register<R: Runtime>(app: &AppHandle<R>) -> Result<crate::PushRegistration, String> {
+    call(app, "pushRegister", serde_json::json!({}))
+}
+
+pub fn push_opened<R: Runtime>(app: &AppHandle<R>) -> Result<crate::PushOpened, String> {
+    call(app, "pushOpened", serde_json::json!({}))
+}

@@ -499,6 +499,7 @@
     "pushTurnedOff": "Notificaciones desactivadas en este navegador.",
     "appTitle": "Notificaciones en este dispositivo",
     "appHelp": "Sakdulur muestra las notificaciones nuevas mientras la app está abierta.",
+    "appPhoneHelp": "Sakdulur envía las notificaciones nuevas a este teléfono, incluso con la app cerrada.",
     "appDenied": "Las notificaciones de Sakdulur están desactivadas. Actívalas en los ajustes de tu dispositivo.",
     "allow": "Permitir",
     "on": "Activadas",

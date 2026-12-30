@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The bundled app (apps/native): Tauri's core, the sakdulur plugin's commands (Sign in with Apple, in-app browser sign-in, saving files on phones), and OS notifications (notification plugin). Everything else native is done in Rust (src/lib.rs).",
+  "description": "The bundled app (apps/native): Tauri's core, the sakdulur plugin's commands (Sign in with Apple, in-app browser sign-in, saving files on phones, push on phones), and OS notifications (notification plugin). Everything else native is done in Rust (src/lib.rs).",
   "windows": ["main"],
-  "permissions": ["core:default", "sakdulur:allow-apple-authorize", "sakdulur:allow-save-file", "sakdulur:allow-web-auth", "ota:default", "notification:allow-is-permission-granted", "notification:allow-request-permission", "notification:allow-notify"]
+  "permissions": ["core:default", "sakdulur:allow-apple-authorize", "sakdulur:allow-push-opened", "sakdulur:allow-push-register", "sakdulur:allow-save-file", "sakdulur:allow-web-auth", "ota:default", "notification:allow-is-permission-granted", "notification:allow-request-permission", "notification:allow-notify"]
 }

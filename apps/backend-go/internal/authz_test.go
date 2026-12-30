@@ -72,7 +72,7 @@ func resetDB(t *testing.T) {
 		}
 	}
 	notifyWG.Wait() // notifications of the previous test are written in the background
-	exec("TRUNCATE notifications, notification_settings, push_subscriptions, relationships, family_owners, families, person_owners, people, tree_invites, tree_members, trees, sessions, auth_tokens, users CASCADE")
+	exec("TRUNCATE notifications, notification_settings, push_subscriptions, device_tokens, relationships, family_owners, families, person_owners, people, tree_invites, tree_members, trees, sessions, auth_tokens, users CASCADE")
 	testMail.reset()
 	clearRateLimits()
 	// Fixture IDs repeat across tests, so drop anything a previous test cached for them.

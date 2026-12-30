@@ -261,9 +261,10 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_ota::init(ota))
         .plugin(tauri_plugin_deep_link::init())
-        .plugin(tauri_plugin_sakdulur::init())
-        // OS notifications for new items in the app's inbox (frontend lib/native.ts showSystemNotification).
+        // OS notifications for new items in the app's inbox (frontend lib/native.ts showSystemNotification). Before
+        // the sakdulur plugin: on iPhone its push handling wraps this plugin's notification delegate.
         .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_sakdulur::init())
         // Used from Rust only. Its default page script intercepts link clicks and asks the plugin from the page,
         // which the site may not do (no IPC), so external links did nothing; on_navigation handles them instead.
         .plugin(tauri_plugin_opener::Builder::new().open_js_links_on_click(false).build())

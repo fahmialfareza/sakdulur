@@ -160,12 +160,23 @@ var sendPush = func(ctx context.Context, sub pushSubscriptionRow, payload []byte
 	return res.StatusCode, nil
 }
 
-// pushNotification sends a new notification to the recipient's live browser subscriptions.
+// pushNotification sends a new notification to the recipient's browsers (Web Push) and phone apps (mobile_push.go).
 func pushNotification(ctx context.Context, r recipient, n Notification) {
+	title, body := notificationText(r.lang(), n)
+	tag := n.ID
+	if n.Kind == KindTreeActivity {
+		tag = "activity:" + n.TreeID // a newer burst of changes replaces the older one on screen
+	}
+	webPush(ctx, r.UserID, pushMessage{ID: n.ID, Title: title, Body: body, URL: notificationURL(n), Tag: tag})
+	pushToDevices(ctx, r.UserID, mobileMessage{ID: n.ID, Title: title, Body: body, URL: notificationURL(n), Tag: tag, Thread: n.TreeID})
+}
+
+// webPush sends to the user's live browser subscriptions.
+func webPush(ctx context.Context, userID string, msg pushMessage) {
 	if !pushEnabled() {
 		return
 	}
-	subs, err := livePushSubscriptions(ctx, r.UserID)
+	subs, err := livePushSubscriptions(ctx, userID)
 	if err != nil {
 		slog.Error("push subscriptions", "error", err)
 		return
@@ -173,12 +184,7 @@ func pushNotification(ctx context.Context, r recipient, n Notification) {
 	if len(subs) == 0 {
 		return
 	}
-	title, body := notificationText(r.lang(), n)
-	tag := n.ID
-	if n.Kind == KindTreeActivity {
-		tag = "activity:" + n.TreeID // a newer burst of changes replaces the older one on screen
-	}
-	payload, err := json.Marshal(pushMessage{ID: n.ID, Title: title, Body: body, URL: notificationURL(n), Tag: tag})
+	payload, err := json.Marshal(msg)
 	if err != nil {
 		return
 	}

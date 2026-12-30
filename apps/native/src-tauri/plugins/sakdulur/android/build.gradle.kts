@@ -30,5 +30,7 @@ dependencies {
     implementation("androidx.core:core-ktx:1.9.0")
     // Chrome Custom Tabs: the in-app browser sheet for the site's public pages.
     implementation("androidx.browser:browser:1.8.0")
+    // Push notifications from the API. Works when the app is built with google-services.json (gen/android/app).
+    implementation("com.google.firebase:firebase-messaging:25.0.1")
     implementation(project(":tauri-android"))
 }

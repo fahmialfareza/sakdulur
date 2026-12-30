@@ -4,8 +4,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { keys, useMarkNotificationsRead, useNotificationSettings, useNotifications, useUpdateNotificationSettings } from "@/lib/api/hooks";
-import { showSystemNotification, useNativePlatform } from "@/lib/native";
-import { refreshPushSubscription, useNotificationText } from "@/lib/notifications";
+import { hasNativePush, showSystemNotification, takeOpenedPush, useNativePlatform } from "@/lib/native";
+import { refreshPushSubscription, registerDevicePush, useDevicePush, useNotificationText } from "@/lib/notifications";
 import { openAppPage } from "@/lib/offline";
 
 // The last notification the app showed as an OS notification (its createdAt, in ms).
@@ -14,7 +14,8 @@ const MAX_AT_ONCE = 3;
 
 /**
  * Runs once in the app shell:
- * - the apps (desktop and phones) show new inbox items as OS notifications while they run;
+ * - the phone apps hand their push token to this session and open the page of a tapped push;
+ * - the apps show new inbox items as OS notifications while they run (phones only without push);
  * - the website hands its Web Push subscription to this session, refreshes the inbox when a push arrives, and opens
  *   the page of a clicked notification (public/sw.js);
  * - reminders follow the device's time zone.
@@ -22,6 +23,8 @@ const MAX_AT_ONCE = 3;
 export function NotificationWatcher() {
   const platform = useNativePlatform();
   const isApp = platform !== "web";
+  const phone = hasNativePush(platform);
+  const devicePush = useDevicePush();
   const qc = useQueryClient();
   const router = useRouter();
   const { data } = useNotifications({ pollInBackground: isApp });
@@ -48,6 +51,33 @@ export function NotificationWatcher() {
   }, [isApp]);
 
   const { mutate: markOneRead } = markRead;
+
+  useEffect(() => {
+    if (!phone) return;
+    void registerDevicePush();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const openTapped = () =>
+      void takeOpenedPush()
+        .then(({ url, id }) => {
+          if (typeof url !== "string" || !url.startsWith("/") || url.startsWith("//")) return;
+          if (id) markOneRead([id]);
+          openAppPage(router, url);
+        })
+        .catch(() => undefined);
+    // A tap brings the app to the front; the phone may report the tap a moment after that.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      openTapped();
+      clearTimeout(timer);
+      timer = setTimeout(openTapped, 1000);
+    };
+    openTapped();
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [phone, router, markOneRead]);
   useEffect(() => {
     const sw = typeof navigator !== "undefined" ? navigator.serviceWorker : undefined;
     if (!sw) return;
@@ -74,10 +104,12 @@ export function NotificationWatcher() {
     }
     const fresh = data.items.filter((n) => !n.read && Date.parse(n.createdAt) > shown).slice(0, MAX_AT_ONCE);
     if (newest > shown) localStorage.setItem(SHOWN_KEY, String(newest));
+    // Pushes already reach this phone (also while the app is open); until that is known, show nothing.
+    if (phone && devicePush !== false) return;
     for (const n of fresh.reverse()) {
       void showSystemNotification(n.data.treeName || "Sakdulur", text(n)).catch(() => undefined);
     }
-  }, [data, isApp, text]);
+  }, [data, isApp, phone, devicePush, text]);
 
   return null;
 }
